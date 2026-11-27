@@ -430,10 +430,12 @@ function calculateAndShowResults() {
     if (reviewBtnText) reviewBtnText.textContent = 'Zobraziť správne odpovede';
 
     const catWrapper = document.getElementById('res-categories-wrapper');
+    const recBox = document.getElementById('rec-course-box');
 
-    // Špeciálne vyhodnotenie pre cvičné A1 testy
+    // Špeciálne vyhodnotenie pre cvičné A1 testy (bez kategórií a bez odporúčania kurzu)
     if (activeQuizType !== 'diagnostic') {
         if (catWrapper) catWrapper.classList.add('hidden');
+        if (recBox) recBox.classList.add('hidden');
 
         const testMeta = (typeof A1_TESTS_DATA !== 'undefined') ? A1_TESTS_DATA[activeQuizType] : null;
         document.getElementById('res-level-title').textContent = testMeta ? testMeta.title : 'Test A1';
@@ -447,18 +449,6 @@ function calculateAndShowResults() {
             diagEl.innerHTML = `Získal/a si ${overallPct} % (${totalCorrect} z ${totalQs}). Pozri si nižšie prehľad správnych odpovedí s vysvetleniami a vyskúšaj test znova!`;
         }
 
-        const recCourseId = overallPct < 80 ? 'prvapomoc' : 'sasi';
-        const recCourse = COURSES_DATA[recCourseId];
-        document.getElementById('rec-course-headline').textContent = overallPct < 80
-            ? `Chceš sa rýchlo zbaviť chýb na úrovni A1? → pozri si minikurz „Slovenská prvá pomoc“`
-            : `Výborne zvládnutá A1 (${overallPct} %)! → posuň sa ďalej na kurz „Záhada menom SA a SI“`;
-        document.getElementById('rec-course-desc').textContent = recCourse.desc;
-        document.getElementById('rec-card-title').textContent = recCourse.title;
-        document.getElementById('rec-card-price').textContent = recCourse.packages[0].price + ' €';
-        document.getElementById('rec-card-subprice').textContent = recCourse.packages.length > 1 ? `/ ${recCourse.packages[1].price} € PLUS` : '/ vrátane PDF rozboru chýb';
-        document.getElementById('rec-card-btn').setAttribute('onclick', `openCourseModal('${recCourseId}')`);
-        document.getElementById('rec-course-bullets').innerHTML = recCourse.bullets.map(b => `<li>${b}</li>`).join('');
-
         renderMistakesReview();
         showView('results');
         return;
@@ -466,6 +456,7 @@ function calculateAndShowResults() {
 
     // Štandardné vyhodnotenie pre Diagnostický test (A1–B1)
     if (catWrapper) catWrapper.classList.remove('hidden');
+    if (recBox) recBox.classList.remove('hidden');
 
     const categoryMeta = [
         { key: 'sasi', label: 'Zvratné slovesá SA / SI a slovosled' },

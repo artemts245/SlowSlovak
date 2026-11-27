@@ -1,5 +1,38 @@
 // DATABÁZA BEZPLATNÝCH A1 TESTOV (BETA)
 const A1_TESTS_DATA = {
+    a1_var1: {
+        id: 'a1_var1',
+        title: 'A1 Test – Variant 1',
+        badge: 'Úroveň A1 • 25 otázok',
+        questions: [
+            { id: 'v1_1', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'To je _____ pláž.', hint: 'Rod podstatného mena (pláž – ženský rod)', options: ['ten', 'tá', 'to'], correct: 1, exp: 'Slovo „pláž“ je ženského rodu → tá pláž.' },
+            { id: 'v1_2', level: 'A1', catName: 'A1 Test (Var. 1)', q: '_____ je to tlačiareň?', hint: 'Opytovacie zámeno podľa rodu (tlačiareň – ženský rod)', options: ['Čí', 'Čia', 'Čie'], correct: 1, exp: 'Tlačiareň je ženského rodu (tá tlačiareň), preto sa pýtame „Čia?“. ' },
+            { id: 'v1_3', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'Pani riaditeľka, _____?', hint: 'Zdvorilé oslovenie (vykanie)', options: ['ako ste', 'ako sa máte', 'ako sa máš'], correct: 1, exp: 'Pri oslovení „Pani riaditeľka“ používame vykanie: Ako sa máte?' },
+            { id: 'v1_4', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'To auto je _____', hint: 'Prídavné meno / zámeno v strednom rode', options: ['moje', 'moja', 'mojo'], correct: 0, exp: 'Auto je stredného rodu (to auto) → moje.' },
+            { id: 'v1_5', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'Ako _____?', hint: 'Zvratné sloveso volať sa + slovosled', options: ['voláš', 'sa voláš', 'voláš sa'], correct: 1, exp: 'Za opytovacím slovom „Ako“ nasleduje príklonka „sa“ → Ako sa voláš?' },
+            { id: 'v1_6', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'To je on, vidíš _____?', hint: 'Krátky tvar zámena v Akuzatíve bez predložky', options: ['jeho', 'ho', 'neho'], correct: 1, exp: 'Bez predložky pri priamom predmete používame krátky tvar „ho“ → vidíš ho.' },
+            { id: 'v1_7', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'To je nový most. Idem _____', hint: 'Predložka „cez“ + Akuzatív (mužský neživotný rod)', options: ['cez neho', 'cez ho', 'cezeň'], correct: 0, exp: 'Po predložke „cez“ používame tvar „cez neho“ (alebo „cezeň“).' },
+            { id: 'v1_8', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'Ona je Rakúšanka, on je Rakúšan, oni sú _____', hint: 'Národnosti v množnom čísle (mužský životný rod)', options: ['Rakušani', 'Rakušanky', 'Rakúšania'], correct: 2, exp: 'Rakúšan → v množnom čísle Rakúšania.' },
+            { id: 'v1_9', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'Na Slovensku žijú _____', hint: 'Obyvateľské mená v množnom čísle', options: ['Slováki', 'Slováci', 'Slovinci'], correct: 1, exp: 'Na Slovensku žijú Slováci.' },
+            { id: 'v1_10', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'Ja _____ zo Slovenska.', hint: 'Zápor slovesa byť (1. osoba)', options: ['som nie', 'nie som', 'nie je'], correct: 1, exp: 'Zápor stojí pred slovesom: Nie som zo Slovenska.' },
+            { id: 'v1_11', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'Maťo a Katka _____ zo Slovenska.', hint: 'Sloveso byť v množnom čísle (3. osoba)', options: ['je', 'sú', 'som'], correct: 1, exp: 'Maťo a Katka (oni) → sú zo Slovenska.' },
+            { id: 'v1_12', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'Ivana Nováková je naša _____', hint: 'Ženský rod povolania', options: ['účtovník', 'účtovníčka', 'účtovná'], correct: 1, exp: 'Ženský tvar od účtovník je účtovníčka.' },
+            { id: 'v1_13', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'Včera večer _____', hint: 'Minulý čas a slovosled (1. osoba)', options: ['pracoval som', 'som pracoval', 'pracoval'], correct: 0, exp: 'Pomocné sloveso „som“ stojí na 2. mieste vo vete: Včera večer pracoval som.' },
+            { id: 'v1_14', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'Ty _____ doma?', hint: 'Minulý čas slovesa byť (2. osoba)', options: ['bol', 'si bol', 'bol si'], correct: 2, exp: 'Pri zámenu „ty“ na začiatku ide príklonka „si“ na 2. pozíciu: Ty bol si doma?' },
+            { id: 'v1_15', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'Katka _____ každé ráno o šiestej.', hint: 'Časovanie slovesa vstávať (3. osoba)', options: ['vstaje', 'vstáva', 'vstávaje'], correct: 1, exp: 'Sloveso vstávať má v 3. osobe jednotného čísla tvar „vstáva“.' },
+            { id: 'v1_16', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'Chcem študovať v _____', hint: 'Lokál názvu krajiny (kde?)', options: ['Česke', 'Česku', 'Česki'], correct: 1, exp: 'V Česku (rovnako ako v Poľsku).' },
+            { id: 'v1_17', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'Garáž stojí 20 000 eur. To je veľa, nechcem _____', hint: 'Akuzatív zámena podľa rodu (garáž – ženský rod)', options: ['ju', 'ho', 'ich'], correct: 0, exp: 'Garáž je ženského rodu (tá garáž) → nechcem ju.' },
+            { id: 'v1_18', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'Oddychujem s kamarátmi _____', hint: 'Lokál slova centrum (kde?)', options: ['v centre', 'v centrume', 'v centrum'], correct: 0, exp: 'Kde? V centre mesta.' },
+            { id: 'v1_19', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'Do školy cestujem _____', hint: 'Inštrumentál dopravného prostriedku (čím?)', options: ['na metro', 'metro', 'metrom'], correct: 2, exp: 'Cestujem čím? (Inštrumentál) → metrom.' },
+            { id: 'v1_20', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'Ruské ženy doma _____ každý deň.', hint: 'Časovanie slovesa variť v množnom čísle', options: ['varia', 'varujú', 'varú'], correct: 0, exp: 'Oni varia („varujú“ znamená upozorňujú).' },
+            { id: 'v1_21', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'Izba, v ktorej perieme, sa volá _____', hint: 'Slovná zásoba – miestnosti v byte', options: ['práčka', 'práčovňa', 'pracovňa'], correct: 1, exp: 'Miestnosť na pranie je práčovňa (práčka je samotný spotrebič).' },
+            { id: 'v1_22', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'Na podlahe je obyčajne _____', hint: 'Slovná zásoba – bývanie', options: ['tabuľa', 'záves', 'koberec'], correct: 2, exp: 'Na podlahe leží koberec.' },
+            { id: 'v1_23', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'Sedíme na _____', hint: 'Lokál po predložke „na“ (kde?)', options: ['gauči', 'gauče', 'kanvici'], correct: 0, exp: 'Kde sedíme? Na gauči.' },
+            { id: 'v1_24', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'To auto je _____', hint: 'Privlastňovacie prídavné meno (brat – mužský rod)', options: ['bratovo', 'bratove', 'bratnino'], correct: 0, exp: 'Čie auto? Bratovo (stredný rod k „bratov“).' },
+            { id: 'v1_25', level: 'A1', catName: 'A1 Test (Var. 1)', q: 'Tí študenti sú _____', hint: 'Prídavné meno v množnom čísle (mužský životný rod)', options: ['mladí', 'mladé', 'mladá'], correct: 0, exp: 'Pri mužskom životnom rode („tí študenti“) je v množnom čísle koncovka -í: mladí.' }
+        ]
+    },
+    
     a1_var3: {
         id: 'a1_var3',
         title: 'A1 Test – Variant 3',
