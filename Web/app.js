@@ -1,11 +1,12 @@
-
 // KĽÚČE PRE LOCALSTORAGE
 const STORAGE_KEY_QUIZ = 'slow_slovak_quiz_state_v2';
 const STORAGE_KEY_LANG = 'slow_slovak_lang_v1';
- 
+
 const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzbhdo8LfsG0pP9IOdyDfnd6MNxUsA-KCmsEE4R3QqzTWjpr-KcbNUgOpKHFWl77D0t/exec';
- 
+const BETA_DISABLE_PAYMENTS = true;
+
 // STAVOVÉ PREMENNÉ
+let activeQuizType = 'diagnostic'; // 'diagnostic' alebo kľúč z A1_TESTS_DATA
 let activeQuestions = [];
 let currentQuestionIndex = 0;
 let userAnswers = [];
@@ -14,18 +15,19 @@ let selectedCourseKey = 'prvapomoc';
 let selectedPackagePrice = 29;
 let selectedPackageId = 'minikurz';
 let selectedPackageName = '';
- 
+
 // INICIALIZÁCIA PO NAČÍTANÍ STRÁNKY
 document.addEventListener('DOMContentLoaded', () => {
     if (window.lucide) lucide.createIcons();
- 
+
     const savedLang = localStorage.getItem(STORAGE_KEY_LANG);
     if (savedLang) {
         setLangHelper(savedLang);
     }
- 
+
     updateHeroCtaIfSavedProgress();
- 
+    initBetaModal();
+
     document.addEventListener('click', (e) => {
         const wrapper = document.getElementById('lang-dropdown-wrapper');
         const menu = document.getElementById('lang-dropdown-menu');
@@ -33,14 +35,34 @@ document.addEventListener('DOMContentLoaded', () => {
             menu.classList.add('hidden');
         }
     });
- 
+
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             closeCourseModal();
+            closeBetaModal();
         }
     });
 });
- 
+
+// ==========================================
+// 0. BETA UVÍTACÍ MODAL
+// ==========================================
+function initBetaModal() {
+    if (!sessionStorage.getItem('slow_slovak_beta_seen')) {
+        const modal = document.getElementById('beta-modal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+    }
+}
+
+function closeBetaModal() {
+    sessionStorage.setItem('slow_slovak_beta_seen', '1');
+    const modal = document.getElementById('beta-modal');
+    if (modal) modal.classList.add('hidden');
+}
+
 // ==========================================
 // 1. JAZYKOVÝ DROPDOWN (SK / UA / RU / EN)
 // ==========================================
@@ -48,27 +70,27 @@ function toggleLangDropdown() {
     const menu = document.getElementById('lang-dropdown-menu');
     if (menu) menu.classList.toggle('hidden');
 }
- 
+
 function setLangHelper(lang) {
     document.body.classList.remove('lang-ua', 'lang-ru', 'lang-en');
- 
+
     const normalized = (lang === 'none' || !lang) ? 'sk' : lang;
     localStorage.setItem(STORAGE_KEY_LANG, normalized);
- 
+
     const labels = {
         sk: '🇸🇰 Iba SK',
         ua: '🇺🇦 + UA (Ukrajinčina)',
         ru: '🇷🇺 + RU (Ruština)',
         en: '🇬🇧 + EN (Angličtina)'
     };
- 
+
     if (normalized === 'ua') document.body.classList.add('lang-ua');
     if (normalized === 'ru') document.body.classList.add('lang-ru');
     if (normalized === 'en') document.body.classList.add('lang-en');
- 
+
     const currentLabel = document.getElementById('lang-current-label');
     if (currentLabel) currentLabel.textContent = labels[normalized] || labels.sk;
- 
+
     ['sk', 'ua', 'ru', 'en'].forEach(key => {
         const check = document.getElementById('lang-check-' + key);
         if (check) {
@@ -76,27 +98,27 @@ function setLangHelper(lang) {
             else check.classList.add('opacity-0');
         }
     });
- 
+
     const menu = document.getElementById('lang-dropdown-menu');
     if (menu) menu.classList.add('hidden');
 }
- 
+
 function showView(viewName) {
     ['home', 'quiz', 'results'].forEach(v => {
         const el = document.getElementById('view-' + v);
         if (el) el.classList.add('hidden');
     });
- 
+
     const target = document.getElementById('view-' + viewName);
     if (target) target.classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (window.lucide) lucide.createIcons();
- 
+
     if (viewName === 'home') {
         updateHeroCtaIfSavedProgress();
     }
 }
- 
+
 // ==========================================
 // 2. ČASTÉ OTÁZKY (FAQ AKORDEÓN) A WAITLIST
 // ==========================================
@@ -104,7 +126,7 @@ function toggleFaq(id) {
     const content = document.getElementById('faq-content-' + id);
     const icon = document.getElementById('faq-icon-' + id);
     if (!content) return;
- 
+
     const isHidden = content.classList.contains('hidden');
     if (isHidden) {
         content.classList.remove('hidden');
@@ -114,14 +136,14 @@ function toggleFaq(id) {
         if (icon) icon.style.transform = 'rotate(0deg)';
     }
 }
- 
+
 function selectWaitlistTopic(topic) {
     const label = document.getElementById('waitlist-selected-label');
     const input = document.getElementById('waitlist-email');
     if (label) label.textContent = 'Vybraná téma: ' + topic;
     if (input) input.focus();
 }
- 
+
 function handleWaitlistSubmit(e) {
     e.preventDefault();
     const input = document.getElementById('waitlist-email');
@@ -130,9 +152,9 @@ function handleWaitlistSubmit(e) {
     
     const email = input.value.trim();
     const topic = selectedLabel ? selectedLabel.textContent : 'Všetky pripravované kurzy';
- 
+
     if (!email) return;
- 
+
     fetch(GOOGLE_SCRIPT_URL, {
         method: 'POST',
         mode: 'no-cors',
@@ -143,15 +165,16 @@ function handleWaitlistSubmit(e) {
             topic: topic
         })
     }).catch(err => console.error("Chyba pri čakacej listine:", err));
- 
+
     if (success) success.classList.remove('hidden');
     if (input) input.value = '';
 }
- 
+
 // ==========================================
 // 3. UKLADANIE PRIEBEHU KVÍZU DO LOCALSTORAGE
 // ==========================================
 function saveQuizProgress() {
+    if (activeQuizType !== 'diagnostic') return;
     try {
         const state = {
             quizLengthMode: quizLengthMode,
@@ -164,18 +187,18 @@ function saveQuizProgress() {
         localStorage.setItem(STORAGE_KEY_QUIZ, JSON.stringify(state));
     } catch (e) {}
 }
- 
+
 function clearQuizProgress() {
     try {
         localStorage.removeItem(STORAGE_KEY_QUIZ);
     } catch (e) {}
     updateHeroCtaIfSavedProgress();
 }
- 
+
 function updateHeroCtaIfSavedProgress() {
     const ctaTextEl = document.getElementById('hero-cta-text');
     if (!ctaTextEl) return;
- 
+
     try {
         const raw = localStorage.getItem(STORAGE_KEY_QUIZ);
         if (!raw) {
@@ -192,9 +215,9 @@ function updateHeroCtaIfSavedProgress() {
         ctaTextEl.textContent = 'Zisti svoju úroveň (Test zdarma)';
     }
 }
- 
+
 // ==========================================
-// 4. DIAGNOSTICKÝ KVÍZ (S NÁVRATOM SPÄŤ)
+// 4. DIAGNOSTICKÝ KVÍZ A A1 TESTY
 // ==========================================
 function buildActiveQuestionsList(mode) {
     if (mode === 10) {
@@ -208,12 +231,12 @@ function buildActiveQuestionsList(mode) {
     }
     return [...ALL_QUESTIONS];
 }
- 
+
 function updateModeButtonsUI(count) {
     const btn30 = document.getElementById('mode-btn-30');
     const btn10 = document.getElementById('mode-btn-10');
     if (!btn30 || !btn10) return;
- 
+
     if (count === 30) {
         btn30.className = 'px-2 py-0.5 rounded font-semibold bg-indigo-950 text-white';
         btn10.className = 'px-2 py-0.5 rounded font-semibold text-stone-600 hover:bg-stone-100';
@@ -222,19 +245,28 @@ function updateModeButtonsUI(count) {
         btn30.className = 'px-2 py-0.5 rounded font-semibold text-stone-600 hover:bg-stone-100';
     }
 }
- 
+
 function setQuizLengthMode(count) {
+    activeQuizType = 'diagnostic';
     quizLengthMode = count;
     clearQuizProgress();
     updateModeButtonsUI(count);
+
+    const switcher = document.getElementById('quiz-mode-switcher');
+    if (switcher) switcher.classList.remove('hidden');
+
     activeQuestions = buildActiveQuestionsList(quizLengthMode);
     currentQuestionIndex = 0;
     userAnswers = [];
     showView('quiz');
     renderCurrentQuestion();
 }
- 
+
 function startQuizFlow() {
+    activeQuizType = 'diagnostic';
+    const switcher = document.getElementById('quiz-mode-switcher');
+    if (switcher) switcher.classList.remove('hidden');
+
     try {
         const raw = localStorage.getItem(STORAGE_KEY_QUIZ);
         if (raw) {
@@ -243,7 +275,7 @@ function startQuizFlow() {
                 quizLengthMode = saved.quizLengthMode;
                 updateModeButtonsUI(quizLengthMode);
                 activeQuestions = buildActiveQuestionsList(quizLengthMode);
- 
+
                 userAnswers = [];
                 (saved.answersMap || []).forEach(item => {
                     const qObj = activeQuestions.find(q => q.id === item.qId);
@@ -256,7 +288,7 @@ function startQuizFlow() {
                         });
                     }
                 });
- 
+
                 currentQuestionIndex = Math.min(saved.currentQuestionIndex || 0, activeQuestions.length - 1);
                 showView('quiz');
                 renderCurrentQuestion();
@@ -264,7 +296,7 @@ function startQuizFlow() {
             }
         }
     } catch (e) {}
- 
+
     updateModeButtonsUI(quizLengthMode);
     activeQuestions = buildActiveQuestionsList(quizLengthMode);
     currentQuestionIndex = 0;
@@ -272,8 +304,28 @@ function startQuizFlow() {
     showView('quiz');
     renderCurrentQuestion();
 }
- 
+
+function startA1Test(testKey) {
+    if (typeof A1_TESTS_DATA === 'undefined' || !A1_TESTS_DATA[testKey]) return;
+    const testData = A1_TESTS_DATA[testKey];
+
+    activeQuizType = testKey;
+    activeQuestions = [...testData.questions];
+    currentQuestionIndex = 0;
+    userAnswers = [];
+
+    const switcher = document.getElementById('quiz-mode-switcher');
+    if (switcher) switcher.classList.add('hidden');
+
+    showView('quiz');
+    renderCurrentQuestion();
+}
+
 function restartQuizFresh() {
+    if (activeQuizType !== 'diagnostic') {
+        startA1Test(activeQuizType);
+        return;
+    }
     clearQuizProgress();
     activeQuestions = buildActiveQuestionsList(quizLengthMode);
     currentQuestionIndex = 0;
@@ -281,36 +333,36 @@ function restartQuizFresh() {
     showView('quiz');
     renderCurrentQuestion();
 }
- 
+
 function startQuiz() {
     startQuizFlow();
 }
- 
+
 function renderCurrentQuestion() {
     const qObj = activeQuestions[currentQuestionIndex];
     const total = activeQuestions.length;
- 
+
     document.getElementById('quiz-current-num').textContent = currentQuestionIndex + 1;
     document.getElementById('quiz-total-num').textContent = total;
     document.getElementById('quiz-cat-badge').textContent = qObj.catName;
     document.getElementById('quiz-level-badge').textContent = 'Úroveň ' + qObj.level;
- 
+
     const pct = ((currentQuestionIndex + 1) / total) * 100;
     document.getElementById('quiz-progress-bar').style.width = pct + '%';
- 
+
     document.getElementById('quiz-question-text').textContent = qObj.q;
     document.getElementById('quiz-question-hint').textContent = '💡 Kontekst: ' + qObj.hint;
- 
+
     const prevBtn = document.getElementById('quiz-prev-btn');
     if (prevBtn) {
         if (currentQuestionIndex > 0) prevBtn.classList.remove('hidden');
         else prevBtn.classList.add('hidden');
     }
- 
+
     const existingAnswer = userAnswers[currentQuestionIndex];
     const container = document.getElementById('quiz-options-container');
     container.innerHTML = '';
- 
+
     const letters = ['A', 'B', 'C', 'D'];
     qObj.options.forEach((optText, idx) => {
         const isSelected = existingAnswer && existingAnswer.selectedIndex === idx;
@@ -319,7 +371,7 @@ function renderCurrentQuestion() {
             ? 'w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-terracotta bg-amber-50/70 transition flex items-center gap-4 group'
             : 'w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-stone-200 hover:border-terracotta hover:bg-amber-50/40 transition flex items-center gap-4 group';
         btn.onclick = () => handleQuizAnswer(idx);
- 
+
         btn.innerHTML = `
             <span class="w-9 h-9 rounded-xl ${isSelected ? 'bg-terracotta text-white' : 'bg-stone-100 text-indigo-950'} group-hover:bg-terracotta group-hover:text-white font-bold text-sm flex items-center justify-center shrink-0 transition">
                 ${letters[idx]}
@@ -328,10 +380,10 @@ function renderCurrentQuestion() {
         `;
         container.appendChild(btn);
     });
- 
+
     if (window.lucide) lucide.createIcons();
 }
- 
+
 function prevQuizQuestion() {
     if (currentQuestionIndex > 0) {
         currentQuestionIndex--;
@@ -339,28 +391,30 @@ function prevQuizQuestion() {
         renderCurrentQuestion();
     }
 }
- 
+
 function handleQuizAnswer(selectedIndex) {
     const qObj = activeQuestions[currentQuestionIndex];
     const isCorrect = selectedIndex === qObj.correct;
- 
+
     userAnswers[currentQuestionIndex] = {
         qObj: qObj,
         selectedIndex: selectedIndex,
         isCorrect: isCorrect,
-        cat: qObj.cat
+        cat: qObj.cat || 'a1'
     };
- 
+
     if (currentQuestionIndex + 1 < activeQuestions.length) {
         currentQuestionIndex++;
         saveQuizProgress();
         renderCurrentQuestion();
     } else {
-        clearQuizProgress();
+        if (activeQuizType === 'diagnostic') {
+            clearQuizProgress();
+        }
         calculateAndShowResults();
     }
 }
- 
+
 // ==========================================
 // 5. VYHODNOTENIE VÝSLEDKOV A PREHĽAD CHÝB
 // ==========================================
@@ -368,7 +422,51 @@ function calculateAndShowResults() {
     const totalQs = activeQuestions.length;
     const totalCorrect = userAnswers.filter(a => a && a.isCorrect).length;
     const overallPct = Math.round((totalCorrect / totalQs) * 100);
- 
+
+    // Skryjeme rozbalené chyby z prípadného predchádzajúceho testu
+    const reviewEl = document.getElementById('mistakes-review-container');
+    const reviewBtnText = document.getElementById('toggle-review-btn-text');
+    if (reviewEl) reviewEl.classList.add('hidden');
+    if (reviewBtnText) reviewBtnText.textContent = 'Zobraziť správne odpovede';
+
+    const catWrapper = document.getElementById('res-categories-wrapper');
+
+    // Špeciálne vyhodnotenie pre cvičné A1 testy
+    if (activeQuizType !== 'diagnostic') {
+        if (catWrapper) catWrapper.classList.add('hidden');
+
+        const testMeta = (typeof A1_TESTS_DATA !== 'undefined') ? A1_TESTS_DATA[activeQuizType] : null;
+        document.getElementById('res-level-title').textContent = testMeta ? testMeta.title : 'Test A1';
+        document.getElementById('res-total-percent').textContent = overallPct + ' %';
+        document.getElementById('res-total-points').textContent = `${totalCorrect} / ${totalQs} správne`;
+
+        const diagEl = document.getElementById('res-summary-diagnosis');
+        if (overallPct >= 80) {
+            diagEl.innerHTML = `Skvelý výsledok (${overallPct} %)! Úroveň A1 v tomto variante zvládaš výborne. Môžeš vyskúšať ďalší variant alebo diagnostický test A1–B1.`;
+        } else {
+            diagEl.innerHTML = `Získal/a si ${overallPct} % (${totalCorrect} z ${totalQs}). Pozri si nižšie prehľad správnych odpovedí s vysvetleniami a vyskúšaj test znova!`;
+        }
+
+        const recCourseId = overallPct < 80 ? 'prvapomoc' : 'sasi';
+        const recCourse = COURSES_DATA[recCourseId];
+        document.getElementById('rec-course-headline').textContent = overallPct < 80
+            ? `Chceš sa rýchlo zbaviť chýb na úrovni A1? → pozri si minikurz „Slovenská prvá pomoc“`
+            : `Výborne zvládnutá A1 (${overallPct} %)! → posuň sa ďalej na kurz „Záhada menom SA a SI“`;
+        document.getElementById('rec-course-desc').textContent = recCourse.desc;
+        document.getElementById('rec-card-title').textContent = recCourse.title;
+        document.getElementById('rec-card-price').textContent = recCourse.packages[0].price + ' €';
+        document.getElementById('rec-card-subprice').textContent = recCourse.packages.length > 1 ? `/ ${recCourse.packages[1].price} € PLUS` : '/ vrátane PDF rozboru chýb';
+        document.getElementById('rec-card-btn').setAttribute('onclick', `openCourseModal('${recCourseId}')`);
+        document.getElementById('rec-course-bullets').innerHTML = recCourse.bullets.map(b => `<li>${b}</li>`).join('');
+
+        renderMistakesReview();
+        showView('results');
+        return;
+    }
+
+    // Štandardné vyhodnotenie pre Diagnostický test (A1–B1)
+    if (catWrapper) catWrapper.classList.remove('hidden');
+
     const categoryMeta = [
         { key: 'sasi', label: 'Zvratné slovesá SA / SI a slovosled' },
         { key: 'pady', label: 'Skloňovanie a pády' },
@@ -376,7 +474,7 @@ function calculateAndShowResults() {
         { key: 'predlozky', label: 'Predložky (na, o, od...)' },
         { key: 'slovna_zasoba', label: 'Slovná zásoba a chytáky' }
     ];
- 
+
     const catStats = categoryMeta.map(cm => {
         const qsInCat = userAnswers.filter(a => a && a.cat === cm.key);
         const correctInCat = qsInCat.filter(a => a.isCorrect).length;
@@ -388,39 +486,39 @@ function calculateAndShowResults() {
             pct: pct
         };
     });
- 
+
     const sortedByWeakest = [...catStats].sort((a, b) => a.pct - b.pct);
     const weakestCat = sortedByWeakest[0];
     const secondWeakest = sortedByWeakest[1];
- 
+
     let levelLabel = 'A2 (Mierne pokročilý)';
     if (overallPct < 45) {
         levelLabel = 'A1 / A2- (Začiatočník)';
     } else if (overallPct >= 80) {
         levelLabel = 'A2+ / B1 (Pokročilý)';
     }
- 
+
     document.getElementById('res-level-title').textContent = levelLabel;
     document.getElementById('res-total-percent').textContent = overallPct + ' %';
     document.getElementById('res-total-points').textContent = `${totalCorrect} / ${totalQs} správne`;
- 
+
     const diagEl = document.getElementById('res-summary-diagnosis');
     if (overallPct >= 80) {
         diagEl.innerHTML = `Skvelá práca! Tvoja slovenčina je na výbornej úrovni (${overallPct} %). Máš pevný základ a môžeš sa posunúť na <strong>Simulátor skúšky A2</strong> alebo do <strong>skupinových kurzov</strong>.`;
     } else {
         diagEl.innerHTML = `Tieto chyby robí až 90 % študentov! Najväčší priestor na zlepšenie máš v téme <strong>${weakestCat.label.toLowerCase()} (${weakestCat.pct} %)</strong> a <strong>${secondWeakest.label.toLowerCase()} (${secondWeakest.pct} %)</strong>.`;
     }
- 
+
     const barsContainer = document.getElementById('res-categories-bars');
     barsContainer.innerHTML = '';
- 
+
     const sortedHighToLow = [...catStats].sort((a, b) => b.pct - a.pct);
- 
+
     sortedHighToLow.forEach(stat => {
         const isWeakest = stat.key === weakestCat.key;
         let barColor = 'bg-emerald-500';
         let textColor = 'text-emerald-700';
- 
+
         if (stat.pct < 55) {
             barColor = 'bg-terracotta';
             textColor = 'text-terracotta';
@@ -428,15 +526,15 @@ function calculateAndShowResults() {
             barColor = 'bg-amber-500';
             textColor = 'text-amber-700';
         }
- 
+
         const wrapperClass = isWeakest
             ? 'p-4 rounded-2xl bg-red-50/90 border-2 border-terracotta/50'
             : 'p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80';
- 
+
         const badgeHtml = isWeakest
             ? `<span class="text-[11px] font-bold uppercase tracking-wider bg-terracotta text-white px-2.5 py-0.5 rounded-full ml-2">Tvoja hlavná slabina</span>`
             : '';
- 
+
         const item = document.createElement('div');
         item.className = wrapperClass;
         item.innerHTML = `
@@ -454,10 +552,10 @@ function calculateAndShowResults() {
         `;
         barsContainer.appendChild(item);
     });
- 
+
     let recCourseId = 'prvapomoc';
     let customRecHeadline = '';
- 
+
     if (overallPct < 80) {
         recCourseId = 'prvapomoc';
         customRecHeadline = `Tieto chyby robí 90 % študentov (najmä ${weakestCat.label.toLowerCase()}) → získaj minikurz „Slovenská prvá pomoc“`;
@@ -465,7 +563,7 @@ function calculateAndShowResults() {
         recCourseId = 'b1';
         customRecHeadline = `Skvelý výsledok (${overallPct} %)! Tvoja slovenčina je výborná → vyskúšaj Simulátor A2 alebo skupinové kurzy`;
     }
- 
+
     const recCourse = COURSES_DATA[recCourseId];
     document.getElementById('rec-course-headline').textContent = customRecHeadline;
     document.getElementById('rec-course-desc').textContent = recCourse.desc;
@@ -473,24 +571,24 @@ function calculateAndShowResults() {
     document.getElementById('rec-card-price').textContent = recCourse.packages[0].price + ' €';
     document.getElementById('rec-card-subprice').textContent = recCourse.packages.length > 1 ? `/ alebo ${recCourse.packages[1].price} € A2 Simulátor` : '/ vrátane PDF rozboru chýb';
     document.getElementById('rec-card-btn').setAttribute('onclick', `openCourseModal('${recCourseId}')`);
- 
+
     const bulletsEl = document.getElementById('rec-course-bullets');
     bulletsEl.innerHTML = recCourse.bullets.map(b => `<li>${b}</li>`).join('');
- 
+
     renderMistakesReview();
     showView('results');
 }
- 
+
 function renderMistakesReview() {
     const container = document.getElementById('mistakes-review-container');
     container.innerHTML = '';
- 
+
     userAnswers.forEach((ans, idx) => {
         if (!ans) return;
         const q = ans.qObj;
         const userText = ans.selectedIndex === -1 ? 'Neviem (Preskočené)' : q.options[ans.selectedIndex];
         const correctText = q.options[q.correct];
- 
+
         const card = document.createElement('div');
         card.className = `p-4 rounded-2xl border text-sm ${ans.isCorrect ? 'bg-emerald-50/40 border-emerald-200' : 'bg-red-50/40 border-red-200'}`;
         card.innerHTML = `
@@ -509,7 +607,7 @@ function renderMistakesReview() {
         container.appendChild(card);
     });
 }
- 
+
 function toggleMistakesReview() {
     const el = document.getElementById('mistakes-review-container');
     const btnText = document.getElementById('toggle-review-btn-text');
@@ -521,7 +619,7 @@ function toggleMistakesReview() {
         btnText.textContent = 'Zobraziť správne odpovede';
     }
 }
- 
+
 // ==========================================
 // 6. CHECKOUT MODAL A SŤAHOVANIE MATERIÁLOV
 // ==========================================
@@ -529,17 +627,28 @@ function openCourseModal(courseKey) {
     const normalizedKey = (courseKey === 'indiv' || courseKey === 'individual') ? 'prvapomoc' : courseKey;
     selectedCourseKey = COURSES_DATA[normalizedKey] ? normalizedKey : 'prvapomoc';
     const course = COURSES_DATA[selectedCourseKey];
- 
+
+    if (BETA_DISABLE_PAYMENTS) {
+        showView('home');
+        selectWaitlistTopic(course.title);
+        const waitlistInput = document.getElementById('waitlist-email');
+        if (waitlistInput) {
+            waitlistInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            waitlistInput.focus();
+        }
+        return;
+    }
+
     document.getElementById('modal-course-badge').textContent = course.badge;
     document.getElementById('modal-course-title').textContent = course.title;
     document.getElementById('modal-course-desc').textContent = course.desc;
- 
+
     document.getElementById('modal-step-checkout').classList.remove('hidden');
     document.getElementById('modal-step-success').classList.add('hidden');
- 
+
     const pkgList = document.getElementById('modal-packages-list');
     pkgList.innerHTML = '';
- 
+
     course.packages.forEach((pkg, idx) => {
         if (idx === 0) {
             selectedPackagePrice = pkg.price;
@@ -558,16 +667,16 @@ function openCourseModal(courseKey) {
         `;
         pkgList.appendChild(card);
     });
- 
+
     document.getElementById('checkout-final-price').textContent = selectedPackagePrice + ' €';
     document.getElementById('checkout-modal').classList.remove('hidden');
     if (window.lucide) lucide.createIcons();
 }
- 
+
 function openCheckout(courseKey) {
     openCourseModal(courseKey);
 }
- 
+
 function selectModalPackage(price, clickedEl, pkgId, pkgName) {
     selectedPackagePrice = price;
     if (pkgId) selectedPackageId = pkgId;
@@ -579,32 +688,32 @@ function selectModalPackage(price, clickedEl, pkgId, pkgName) {
     }
     clickedEl.className = 'p-4 rounded-2xl border-2 cursor-pointer transition border-terracotta bg-amber-50/40';
 }
- 
+
 function closeCourseModal() {
     const modal = document.getElementById('checkout-modal');
     if (modal) modal.classList.add('hidden');
 }
- 
+
 function closeCheckout() {
     closeCourseModal();
 }
- 
+
 // ==========================================
 // 7. SPRACOVANIE PLATBY A PRESMEROVANIE NA STRIPE
 // ==========================================
 function processSimulatedPayment(event) {
     event.preventDefault();
- 
+
     const name = document.getElementById('checkout-name').value.trim();
     const email = document.getElementById('checkout-email').value.trim();
     const courseTitle = document.getElementById('modal-course-title').innerText.trim();
     const price = document.getElementById('checkout-final-price').innerText.trim();
- 
+
     if (!email) {
         alert('Prosím, zadaj svoju e-mailovú adresu.');
         return;
     }
- 
+
     const orderPayload = {
         orderId: 'ORD-' + Date.now(),
         name: name || 'študent',
@@ -615,17 +724,17 @@ function processSimulatedPayment(event) {
         packageName: selectedPackageName,
         price: price
     };
- 
+
     localStorage.setItem('slowslovak_pending_order', JSON.stringify(orderPayload));
- 
+
     const stripeLinks = {
         "Slovenská prvá pomoc (Minikurz)": "https://buy.stripe.com/TVOJ_LINK_ZA_29_EUR",
         "Záhada menom SA a SI": "https://buy.stripe.com/test_6oU14m5jy0v59Tz3NPgYU00",
         "Ťažké témy B1 / Príprava A2+": "https://buy.stripe.com/TVOJ_LINK_PRE_B1_ALEBO_A2"
     };
- 
+
     const targetStripeUrl = stripeLinks[courseTitle];
- 
+
     if (targetStripeUrl && !targetStripeUrl.includes("TVOJ_LINK")) {
         window.location.href = `${targetStripeUrl}?prefilled_email=${encodeURIComponent(email)}&client_reference_id=${encodeURIComponent(orderPayload.orderId)}`;
     } else {
@@ -633,7 +742,7 @@ function processSimulatedPayment(event) {
         alert('Platbu pre tento kurz momentálne nie je možné spracovať. Skús to prosím neskôr alebo nás kontaktuj.');
     }
 }
- 
+
 // ==========================================
 // 8. KONTROLA NÁVRATU ZO STRIPE
 // ==========================================
@@ -642,19 +751,17 @@ window.addEventListener('DOMContentLoaded', () => {
     if (urlParams.get('payment') === 'success') {
         const sessionId = urlParams.get('session_id');
         window.history.replaceState({}, document.title, window.location.pathname);
- 
+
         if (!sessionId) {
-            // Niekto otvoril odkaz s ?payment=success bez platného session_id
-            // zo Stripe – toto NIKDY nedokončuje objednávku.
             console.warn('Chýba session_id – platba sa nedá overiť, objednávka sa nedokončí.');
             alert('Nepodarilo sa overiť platbu. Ak si naozaj zaplatil/a a vidíš túto správu, napíš nám prosím e-mail s potvrdením platby.');
             return;
         }
- 
+
         verifyStripeSessionAndCompleteOrder(sessionId);
     }
 });
- 
+
 function verifyStripeSessionAndCompleteOrder(sessionId) {
     const savedOrder = JSON.parse(localStorage.getItem('slowslovak_pending_order') || '{}');
 
@@ -740,7 +847,7 @@ function completeOrder(sessionId) {
 
     localStorage.removeItem('slowslovak_pending_order');
 }
- 
+
 function downloadSampleMaterial() {
     const courseTitle = COURSES_DATA[selectedCourseKey].title;
     const content = `SLOW SLOVAK - ŠTUDIJNÝ MATERIÁL\nKurz: ${courseTitle}\n========================================\n\nĎakujeme za prihlásenie!`;
@@ -752,20 +859,20 @@ function downloadSampleMaterial() {
     a.click();
     URL.revokeObjectURL(url);
 }
- 
+
 function downloadMaterial() {
     downloadSampleMaterial();
 }
- 
+
 function handleWeb3FormsSubmit(event) {
     event.preventDefault();
     const form = event.target;
     const formData = new FormData(form);
     const object = Object.fromEntries(formData);
     const json = JSON.stringify(object);
- 
+
     const successMsg = document.getElementById('contact-success-msg');
- 
+
     fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: {
@@ -788,4 +895,3 @@ function handleWeb3FormsSubmit(event) {
         console.error(error);
     });
 }
- 

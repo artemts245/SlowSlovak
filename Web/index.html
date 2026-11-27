@@ -48,6 +48,11 @@
 </head>
 <body class="antialiased selection:bg-amber-200 selection:text-indigo-950 min-h-screen flex flex-col">
 
+    <!-- BETA BANNER -->
+    <div class="bg-amber-400 text-indigo-950 text-xs font-semibold py-1.5 px-4 text-center">
+        🚧 BETA verzia Slow Slovak – web ešte stále dolaďujeme. Všetky A1 testy sú teraz úplne zadarmo!
+    </div>
+
     <!-- TOP BILINGUAL HELPER BAR S ROZBAĽOVACÍM MENU (DROPDOWN) -->
     <div class="bg-indigo-950 text-indigo-100 text-xs sm:text-sm py-2 px-4 border-b border-indigo-900">
         <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
@@ -90,7 +95,7 @@
         </div>
     </div>
 
-    <!-- MAIN NAVIGATION (Čistá hlavička bez duplicitného CTA tlačidla) -->
+    <!-- MAIN NAVIGATION -->
     <header class="bg-cream/95 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-40">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 min-h-[76px] sm:min-h-[80px] py-3 gap-3 flex items-center justify-between">
             <!-- Brand Logo -->
@@ -106,7 +111,13 @@
 
             <!-- Nav Links -->
             <nav class="flex items-center justify-end gap-3 sm:gap-8 text-[11px] sm:text-sm leading-tight text-center font-medium text-stone-700">
-                <a href="#ako-to-funguje" onclick="showView('home')" class="hover:text-terracotta transition">
+                <a href="#a1-testy" onclick="showView('home')" class="hover:text-terracotta transition">
+                    A1 testy
+                    <span class="lang-ua text-[11px] text-stone-400 font-normal">Тести A1</span>
+                    <span class="lang-ru text-[11px] text-stone-400 font-normal">Тесты A1</span>
+                    <span class="lang-en text-[11px] text-stone-400 font-normal">A1 Tests</span>
+                </a>
+                <a href="#ako-to-funguje" onclick="showView('home')" class="hidden md:block hover:text-terracotta transition">
                     Ako to funguje
                     <span class="lang-ua text-[11px] text-stone-400 font-normal">Як це працює</span>
                     <span class="lang-ru text-[11px] text-stone-400 font-normal">Как это работает</span>
@@ -269,8 +280,78 @@
             </div>
         </section>
 
+        <!-- SECTION: BEZPLATNÉ A1 TESTY (BETA) -->
+        <section id="a1-testy" class="py-12 px-4 sm:px-6 bg-white border-y border-stone-200/80">
+            <div class="max-w-6xl mx-auto">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-terracotta">
+                            <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+                            Novinka v BETA verzii • Zadarmo
+                        </span>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-indigo-950 mt-1">
+                            Cvičné testy pre úroveň A1
+                        </h2>
+                        <p class="text-stone-600 text-sm mt-1">
+                            Vyber si jeden z 3 interaktívnych testov s okamžitým vyhodnotením alebo si stiahni písomný test na tlač.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- A1 Variant 3 -->
+                    <button onclick="startA1Test('a1_var3')" class="text-left p-5 rounded-2xl border-2 border-stone-200 hover:border-terracotta hover:bg-amber-50/40 transition flex flex-col justify-between group">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Zadarmo</span>
+                            <h3 class="font-serif font-bold text-lg text-indigo-950 mt-3 group-hover:text-terracotta transition">A1 Test – Variant 3</h3>
+                            <p class="text-xs text-stone-500 mt-1">25 otázok • Slovná zásoba, pády, slovesá a slovosled.</p>
+                        </div>
+                        <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-terracotta">
+                            Spustiť test <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition"></i>
+                        </span>
+                    </button>
+
+                    <!-- A1 Variant 4 -->
+                    <button onclick="startA1Test('a1_var4')" class="text-left p-5 rounded-2xl border-2 border-stone-200 hover:border-terracotta hover:bg-amber-50/40 transition flex flex-col justify-between group">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Zadarmo</span>
+                            <h3 class="font-serif font-bold text-lg text-indigo-950 mt-3 group-hover:text-terracotta transition">A1 Test – Variant 4</h3>
+                            <p class="text-xs text-stone-500 mt-1">26 otázok • Národnosti, SA/SI, dátumy a predložky.</p>
+                        </div>
+                        <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-terracotta">
+                            Spustiť test <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition"></i>
+                        </span>
+                    </button>
+
+                    <!-- A1 Hard -->
+                    <button onclick="startA1Test('a1_hard')" class="text-left p-5 rounded-2xl border-2 border-stone-200 hover:border-terracotta hover:bg-amber-50/40 transition flex flex-col justify-between group">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">Ťažší A1+</span>
+                            <h3 class="font-serif font-bold text-lg text-indigo-950 mt-3 group-hover:text-terracotta transition">A1 Test – Ťažší variant</h3>
+                            <p class="text-xs text-stone-500 mt-1">25 otázok • Čas, chytáky so „si si“, zámená a frázy.</p>
+                        </div>
+                        <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-terracotta">
+                            Spustiť test <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition"></i>
+                        </span>
+                    </button>
+
+                    <!-- Písomný A1 test na stiahnutie -->
+                    <a href="A1_test.docx" download class="text-left p-5 rounded-2xl border-2 border-dashed border-stone-300 hover:border-indigo-950 hover:bg-stone-50 transition flex flex-col justify-between group">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900">DOCX na tlač</span>
+                            <h3 class="font-serif font-bold text-lg text-indigo-950 mt-3">Písomný A1 test + sloh</h3>
+                            <p class="text-xs text-stone-500 mt-1">Otvorené otázky, dopĺňanie viet a sloh (110 slov).</p>
+                        </div>
+                        <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-indigo-950">
+                            Stiahnuť súbor <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
         <!-- SECTION: AKO TO FUNGUJE (3 STEPS) -->
-        <section id="ako-to-funguje" class="py-16 bg-warmgray/70 border-y border-stone-200/70 px-4 sm:px-6">
+        <section id="ako-to-funguje" class="py-16 bg-warmgray/70 border-b border-stone-200/70 px-4 sm:px-6">
             <div class="max-w-6xl mx-auto">
                 <div class="text-center max-w-2xl mx-auto mb-12">
                     <span class="text-xs font-bold uppercase tracking-widest text-terracotta">Jednoduchý systém</span>
@@ -404,7 +485,7 @@
                             </div>
 
                             <button onclick="openCourseModal('sasi')" class="w-full py-3.5 px-5 rounded-xl bg-terracotta hover:bg-terracottaHover text-white font-semibold text-sm shadow-md shadow-terracotta/20 transition flex items-center justify-center gap-2">
-                                <span>Zistiť viac a prihlásiť sa</span>
+                                <span>Čoskoro (Získať upozornenie)</span>
                                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -466,7 +547,7 @@
                             </div>
 
                             <button onclick="openCourseModal('b1')" class="w-full py-3.5 px-5 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
-                                <span>Zistiť viac a prihlásiť sa</span>
+                                <span>Čoskoro (Získať upozornenie)</span>
                                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -528,7 +609,7 @@
                             </div>
 
                             <button onclick="openCourseModal('prvapomoc')" class="w-full py-3.5 px-5 rounded-xl bg-stone-100 hover:bg-stone-200 text-indigo-950 font-semibold text-sm transition flex items-center justify-center gap-2">
-                                <span>Získať Minikurz za 29 €</span>
+                                <span>Čoskoro (Získať upozornenie)</span>
                                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -676,7 +757,6 @@
                     <p class="text-xs sm:text-sm text-stone-600 mb-4">Napíš nám správu priamo tu a ozveme sa ti späť na e-mail:</p>
                     
                     <form id="contact-form" onsubmit="handleWeb3FormsSubmit(event)" class="space-y-4">
-                        <!-- Vložený Access Key -->
                         <input type="hidden" name="access_key" value="9b705f7e-00a2-4571-bad4-7d5a2fce5ef4">
                         <input type="checkbox" name="botcheck" class="hidden" style="display: none;">
                         <div>
@@ -718,7 +798,7 @@
                 </button>
 
                 <!-- Mode Switcher: Full 30 questions vs Quick 10 -->
-                <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-stone-200 text-xs">
+                <div id="quiz-mode-switcher" class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-stone-200 text-xs">
                     <span class="text-stone-500">Dĺžka testu:</span>
                     <button onclick="setQuizLengthMode(30)" id="mode-btn-30" class="px-2 py-0.5 rounded font-semibold bg-indigo-950 text-white">
                         Plný test (30 otázok)
@@ -800,10 +880,10 @@
                     <div>
                         <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full mb-2">
                             <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
-                            Diagnostika dokončená
+                            Test dokončený
                         </span>
                         <h1 class="font-serif text-2xl sm:text-4xl font-bold text-indigo-950">
-                            Tvoja odhadovaná úroveň: <span id="res-level-title" class="text-terracotta">A2</span>
+                            Výsledok: <span id="res-level-title" class="text-terracotta">A2</span>
                         </h1>
                         <p id="res-summary-diagnosis" class="text-stone-600 text-sm sm:text-base mt-2 max-w-2xl leading-relaxed">
                             Výborne! Základy máš za sebou, ale pri niektorých témach sa ešte zbytočne strácaš.
@@ -818,7 +898,7 @@
                 </div>
 
                 <!-- Category Breakdown -->
-                <div class="mt-8">
+                <div id="res-categories-wrapper" class="mt-8">
                     <h3 class="font-serif font-bold text-lg sm:text-xl text-indigo-950 mb-1">
                         Podrobný rozbor tvojej slovenčiny podľa kategórií:
                     </h3>
@@ -892,7 +972,6 @@
 
     <!-- ========================================== -->
     <!-- COURSE DETAIL & CHECKOUT MODAL (FULL)      -->
-    <!-- (Zatváranie výhradne krížikom v rohu)      -->
     <!-- ========================================== -->
     <div id="checkout-modal" onclick="if(event.target === this) closeCourseModal()" class="fixed inset-0 z-50 hidden bg-indigo-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-stone-200 overflow-hidden my-8 relative">
@@ -961,7 +1040,7 @@
                 </form>
             </div>
 
-            <!-- STEP B: POST-PAYMENT CONFIRMATION (Bezpečné doručenie na e-mail) -->
+            <!-- STEP B: POST-PAYMENT CONFIRMATION -->
             <div id="modal-step-success" class="hidden p-6 sm:p-8 space-y-6 text-center">
                 <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
                     <i data-lucide="mail-check" class="w-8 h-8"></i>
@@ -1010,6 +1089,23 @@
         </div>
     </div>
 
+    <!-- BETA WELCOME MODAL -->
+    <div id="beta-modal" onclick="if(event.target === this) closeBetaModal()" class="fixed inset-0 z-50 hidden bg-indigo-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-stone-200 text-center space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto">
+                <i data-lucide="construction" class="w-7 h-7"></i>
+            </div>
+            <span class="inline-block text-xs font-bold uppercase tracking-widest text-terracotta">BETA testovanie</span>
+            <h3 class="font-serif text-2xl font-bold text-indigo-950">Vitaj na Slow Slovak!</h3>
+            <p class="text-sm text-stone-600 leading-relaxed">
+                Stránku ešte stále dolaďujeme a nemusí byť všetko na 100 % hotové. Všetky <strong>A1 testy a diagnostika sú teraz úplne zadarmo</strong> na vyskúšanie. Ak nájdeš chybu, budeme radi za správu cez formulár dole.
+            </p>
+            <button onclick="closeBetaModal()" class="w-full py-3.5 px-6 rounded-xl bg-terracotta hover:bg-terracottaHover text-white font-bold text-sm shadow-md transition">
+                Rozumiem, chcem si to pozrieť
+            </button>
+        </div>
+    </div>
+
     <!-- FOOTER -->
     <footer class="bg-white border-t border-stone-200/80 py-8 px-4 sm:px-6 mt-auto">
         <div class="max-w-6xl mx-auto flex items-center justify-center text-xs text-stone-500">
@@ -1021,6 +1117,7 @@
     </footer>
 
     <script src="questions.js"></script>
+    <script src="a1_tests.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
