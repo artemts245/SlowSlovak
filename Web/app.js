@@ -3,7 +3,7 @@
 const STORAGE_KEY_QUIZ = 'slow_slovak_quiz_state_v2';
 const STORAGE_KEY_LANG = 'slow_slovak_lang_v1';
  
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxholH20ZYkR4gmYdx1Uszc2uJLwi4dBGyPGk6u1kpY9k0PNcgpaGwEHME0UPWJByGh/exec';
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzbhdo8LfsG0pP9IOdyDfnd6MNxUsA-KCmsEE4R3QqzTWjpr-KcbNUgOpKHFWl77D0t/exec';
  
 // STAVOVÉ PREMENNÉ
 let activeQuestions = [];
@@ -657,7 +657,7 @@ window.addEventListener('DOMContentLoaded', () => {
  
 function verifyStripeSessionAndCompleteOrder(sessionId) {
     const savedOrder = JSON.parse(localStorage.getItem('slowslovak_pending_order') || '{}');
- 
+
     fetch(GOOGLE_SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -670,7 +670,7 @@ function verifyStripeSessionAndCompleteOrder(sessionId) {
         .then(res => res.json())
         .then(result => {
             if (result && result.paid === true) {
-                completeOrder();
+                completeOrder(sessionId);
             } else {
                 console.warn('Backend potvrdil, že platba NEBOLA overená:', result);
                 alert('Platbu sa nepodarilo potvrdiť. Ak si zaplatil/a, napíš nám prosím e-mail.');
@@ -681,38 +681,39 @@ function verifyStripeSessionAndCompleteOrder(sessionId) {
             alert('Nastala chyba pri overovaní platby. Skús to prosím znova alebo nás kontaktuj.');
         });
 }
- 
+
 // ==========================================
 // 9. ZOBRAZENIE MATERIÁLOV NA WEBE + ODOSLANIE MAILOV
 // ==========================================
-function completeOrder() {
+function completeOrder(sessionId) {
     const savedOrder = JSON.parse(localStorage.getItem('slowslovak_pending_order') || '{}');
     const studentName = savedOrder.name || 'študent';
     const studentEmail = (savedOrder.email || '').trim();
     const courseName = savedOrder.course || 'Kurz Slow Slovak';
- 
+
     const modal = document.getElementById('checkout-modal');
     const stepCheckout = document.getElementById('modal-step-checkout');
     const stepSuccess = document.getElementById('modal-step-success');
- 
+
     if (modal && stepCheckout && stepSuccess) {
         modal.classList.remove('hidden');
         stepCheckout.classList.add('hidden');
         stepSuccess.classList.remove('hidden');
- 
+
         const nameEl = document.getElementById('success-student-name');
         const emailEl = document.getElementById('success-student-email');
         if (nameEl) nameEl.innerText = studentName;
         if (emailEl) emailEl.innerText = studentEmail;
     }
- 
+
     if (!studentEmail) return;
- 
+
     fetch(GOOGLE_SCRIPT_URL, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
+            sessionId: sessionId || '',
             orderId: savedOrder.orderId || ('ORD-' + Date.now()),
             name: studentName,
             email: studentEmail,
@@ -723,7 +724,7 @@ function completeOrder() {
             price: savedOrder.price || selectedPackagePrice
         })
     }).catch(err => console.error("Chyba pri odosielaní Google mailu:", err));
- 
+
     fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -736,7 +737,7 @@ function completeOrder() {
             message: `Skvelá správa!\n\nŠtudent ${studentName} (${studentEmail}) práve zaplatil za kurz: ${courseName}.`
         })
     }).catch(err => console.error("Chyba pri odosielaní Web3Forms:", err));
- 
+
     localStorage.removeItem('slowslovak_pending_order');
 }
  
