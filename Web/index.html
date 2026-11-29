@@ -293,13 +293,13 @@
                             Cvičné testy pre úroveň A1
                         </h2>
                         <p class="text-stone-600 text-sm mt-1">
-                            Vyber si jeden z 3 interaktívnych testov s okamžitým vyhodnotením alebo si stiahni písomný test na tlač.
+                            Vyber si jeden zo 4 interaktívnych testov s okamžitým vyhodnotením a vysvetleniami.
                         </p>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                     <!-- A1 Variant 1 -->
+                    <!-- A1 Variant 1 (prvý) -->
                     <button onclick="startA1Test('a1_var1')" class="text-left p-5 rounded-2xl border-2 border-stone-200 hover:border-terracotta hover:bg-amber-50/40 transition flex flex-col justify-between group">
                         <div>
                             <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Zadarmo</span>
@@ -310,6 +310,7 @@
                             Spustiť test <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition"></i>
                         </span>
                     </button>
+
                     <!-- A1 Variant 3 -->
                     <button onclick="startA1Test('a1_var3')" class="text-left p-5 rounded-2xl border-2 border-stone-200 hover:border-terracotta hover:bg-amber-50/40 transition flex flex-col justify-between group">
                         <div>
@@ -834,10 +835,17 @@
                 <!-- Question Prompt -->
                 <div class="mb-8">
                     <p class="text-xs text-stone-400 uppercase tracking-wider font-semibold mb-1">Doplň správny tvar do vety:</p>
-                    <h2 id="quiz-question-text" class="font-serif text-xl sm:text-2xl font-bold text-indigo-950 leading-snug">
+                    <h2 id="quiz-question-text" class="font-serif text-xl sm:text-2xl font-bold text-indigo-950 leading-snug mb-3">
                         Načítavam otázku...
                     </h2>
-                    <p id="quiz-question-hint" class="text-xs sm:text-sm text-stone-500 mt-2 italic"></p>
+
+                    <div class="mt-2">
+                        <button type="button" id="quiz-hint-toggle-btn" onclick="toggleQuestionHint()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-indigo-950 bg-stone-100 hover:bg-stone-200/70 px-3 py-1.5 rounded-lg transition">
+                            <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-amber-500"></i>
+                            <span id="quiz-hint-btn-text">Zobraziť kontext / nápovedu</span>
+                        </button>
+                        <p id="quiz-question-hint" class="hidden mt-2 text-xs sm:text-sm text-stone-600 bg-amber-50/70 border border-amber-200/70 rounded-xl px-3.5 py-2.5"></p>
+                    </div>
                 </div>
 
                 <!-- Options Container -->

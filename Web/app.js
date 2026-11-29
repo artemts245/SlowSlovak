@@ -341,6 +341,21 @@ function startQuiz() {
 function renderCurrentQuestion() {
     const qObj = activeQuestions[currentQuestionIndex];
     const total = activeQuestions.length;
+    const hintEl = document.getElementById('quiz-question-hint');
+    const hintBtn = document.getElementById('quiz-hint-toggle-btn');
+    const hintBtnText = document.getElementById('quiz-hint-btn-text');
+
+    if (hintEl && hintBtn && hintBtnText) {
+        if (qObj.hint) {
+            hintBtn.classList.remove('hidden');
+            hintEl.textContent = '💡 Kontekst: ' + qObj.hint;
+            hintEl.classList.add('hidden');
+            hintBtnText.textContent = 'Zobraziť kontext / nápovedu';
+        } else {
+            hintBtn.classList.add('hidden');
+            hintEl.classList.add('hidden');
+        }
+    }
 
     document.getElementById('quiz-current-num').textContent = currentQuestionIndex + 1;
     document.getElementById('quiz-total-num').textContent = total;
@@ -351,7 +366,6 @@ function renderCurrentQuestion() {
     document.getElementById('quiz-progress-bar').style.width = pct + '%';
 
     document.getElementById('quiz-question-text').textContent = qObj.q;
-    document.getElementById('quiz-question-hint').textContent = '💡 Kontekst: ' + qObj.hint;
 
     const prevBtn = document.getElementById('quiz-prev-btn');
     if (prevBtn) {
@@ -412,6 +426,21 @@ function handleQuizAnswer(selectedIndex) {
             clearQuizProgress();
         }
         calculateAndShowResults();
+    }
+}
+
+function toggleQuestionHint() {
+    const hintEl = document.getElementById('quiz-question-hint');
+    const hintBtnText = document.getElementById('quiz-hint-btn-text');
+    if (!hintEl) return;
+
+    const isHidden = hintEl.classList.contains('hidden');
+    if (isHidden) {
+        hintEl.classList.remove('hidden');
+        if (hintBtnText) hintBtnText.textContent = 'Skryť kontext';
+    } else {
+        hintEl.classList.add('hidden');
+        if (hintBtnText) hintBtnText.textContent = 'Zobraziť kontext / nápovedu';
     }
 }
 
