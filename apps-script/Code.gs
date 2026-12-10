@@ -1,0 +1,431 @@
+// =====================================================================
+// Slow Slovak – Google Apps Script backend
+// Tento súbor je len záloha / verziovanie. Skutočný kód beží v Apps Script
+// editore – po úprave ho tam skopíruj a urob "Deploy → Manage deployments
+// → Edit → New version" (URL webovej aplikácie ostane rovnaká).
+//
+// Potrebné Script Properties (Project Settings → Script Properties):
+//   STRIPE_SECRET_KEY   – ideálne restricted key s právom čítať Checkout Sessions
+//   UNSUBSCRIBE_SECRET  – náhodný dlhý reťazec
+// =====================================================================
+
+var SENDER_NAME = "Slow Slovak";
+var SPREADSHEET_ID = "1DNZPFHPzCAf-i_LH1QC_EEze6Wq4O6cgGyi6ulVhAps";
+var ORDERS_SHEET_NAME = "Objednávky";
+var WAITLIST_SHEET_NAME = "Zaradení";
+
+// Stripe Payment Link ID -> kurz.
+// ID nájdeš v Stripe Dashboard → Payment Links (začína "plink_").
+// Pozor: testovacie a ostré odkazy majú rôzne ID.
+var PAYMENT_LINKS = {
+  'plink_DOPLN_PRVA_POMOC': { courseKey: 'prvapomoc', course: 'Slovenská prvá pomoc (Minikurz)' },
+  'plink_1UURysD4DtQ18X4belf7Zk1O':       { courseKey: 'sasi',      course: 'Záhada menom SA a SI' },
+  'plink_DOPLN_B1':         { courseKey: 'b1',        course: 'Ťažké témy B1 / Príprava A2+' }
+};
+
+var ALLOWED_TOPICS = [
+  'Všetky pripravované kurzy',
+  'Skloňovanie bez bolesti',
+  'Príprava na skúšku A2',
+  'Chyby rusky a ukrajinsky hovoriacich',
+  'Slovenská prvá pomoc (Minikurz)',
+  'Záhada menom SA a SI',
+  'Ťažké témy B1 / Príprava A2+'
+];
+
+var WAITLIST_MAX_PER_HOUR = 30;     // globálny strop e-mailov z čakacej listiny
+var ERROR_MAIL_COOLDOWN_SEC = 600;  // najviac 1 chybový e-mail za 10 minút
+
+// ==========================================
+// 1. GET – zrušenie odberu (dvojkrokové, aby ho nespustili e-mailové skenery)
+// ==========================================
+function doGet(e) {
+  try {
+    var params = e && e.parameter ? e.parameter : {};
+
+    if (params.action === 'unsubscribe') {
+      var targetEmail = String(params.email || '').trim().toLowerCase();
+      var token = String(params.token || '');
+
+      if (!targetEmail || !verifyUnsubscribeToken_(targetEmail, token)) {
+        return ContentService.createTextOutput("Neplatný alebo chýbajúci overovací odkaz.");
+      }
+
+      var safeEmail = escapeHtml_(targetEmail);
+
+      // Krok 1: len potvrdzovacia stránka, nič sa nemaže
+      if (params.confirm !== '1') {
+        var confirmUrl = ScriptApp.getService().getUrl() +
+          "?action=unsubscribe&confirm=1&email=" + encodeURIComponent(targetEmail) +
+          "&token=" + encodeURIComponent(token);
+        return HtmlService.createHtmlOutput(
+          "<html><body style='font-family: Arial, sans-serif; text-align: center; padding-top: 50px;'>" +
+          "<h2 style='color: #1E1B4B;'>Zrušiť odber?</h2>" +
+          "<p>Naozaj chceš odhlásiť adresu <b>" + safeEmail + "</b> z čakacej listiny Slow Slovak?</p>" +
+          "<p><a href='" + escapeHtml_(confirmUrl) + "' target='_top' " +
+          "style='display:inline-block;padding:12px 24px;background:#D95D39;color:#fff;border-radius:10px;text-decoration:none;'>" +
+          "Áno, odhlásiť</a></p>" +
+          "</body></html>"
+        );
+      }
+
+      // Krok 2: potvrdené – vymazanie z tabuľky
+      var sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(WAITLIST_SHEET_NAME);
+      if (sheet) {
+        var data = sheet.getDataRange().getValues();
+        for (var i = data.length - 1; i >= 1; i--) {
+          var rowEmail = String(data[i][1] || '').trim().toLowerCase();
+          if (rowEmail === targetEmail) {
+            sheet.deleteRow(i + 1);
+          }
+        }
+      }
+
+      return HtmlService.createHtmlOutput(
+        "<html><body style='font-family: Arial, sans-serif; text-align: center; padding-top: 50px;'>" +
+        "<h2 style='color: #1E1B4B;'>Zrušenie odberu úspešné</h2>" +
+        "<p>Tvoja e-mailová adresa <b>" + safeEmail + "</b> bola odstránená z našej čakacej listiny.</p>" +
+        "<p><a href='https://slowslovak.sk/' target='_top' style='color: #D95D39;'>Prejsť na web Slow Slovak</a></p>" +
+        "</body></html>"
+      );
+    }
+
+    return ContentService.createTextOutput("Slow Slovak webhook beží.");
+
+  } catch (err) {
+    console.error(err);
+    return ContentService.createTextOutput("Nastala chyba. Skús to prosím neskôr.");
+  }
+}
+
+// ==========================================
+// 2. POST – overenie platby, doručenie kurzu, čakacia listina
+// ==========================================
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  var type = '(neznámy)';
+  try {
+    var rawContents = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    var data = JSON.parse(rawContents);
+    type = String(data.type || 'fulfill');
+    Logger.log("POST type=" + type); // bez osobných údajov
+
+    // ------------------------------------------
+    // 2A. Len overenie, či je session zaplatená
+    // ------------------------------------------
+    if (type === 'verify_payment') {
+      var check = verifyStripeSession_(
+        String(data.sessionId || '').trim(),
+        String(data.orderId || '').trim()
+      );
+      return json_({ paid: check.ok, reason: check.ok ? null : check.reason });
+    }
+
+    // ------------------------------------------
+    // 2B. Čakacia listina
+    // ------------------------------------------
+    if (type === 'waitlist') {
+      return handleWaitlist_(data, lock);
+    }
+
+    // ------------------------------------------
+    // 2C. Doručenie kurzu po platbe ('fulfill' alebo starý formát bez type)
+    // Všetko dôležité (e-mail, kurz) sa berie zo Stripe, NIE z požiadavky.
+    // ------------------------------------------
+    if (type === 'fulfill') {
+      return handleFulfill_(data, lock);
+    }
+
+    return json_({ status: 'error' });
+
+  } catch (err) {
+    console.error(err);
+    notifyOwnerOfError_(err, type);
+    return json_({ status: 'error' });
+  } finally {
+    try { lock.releaseLock(); } catch (x) {}
+  }
+}
+
+function handleFulfill_(data, lock) {
+  var sessionId = String(data.sessionId || '').trim().slice(0, 255);
+  var orderId = String(data.orderId || '').trim().slice(0, 60);
+
+  var v = verifyStripeSession_(sessionId, orderId);
+  if (!v.ok) {
+    Logger.log('Platba neoverená: ' + v.reason);
+    return json_({ status: 'error', reason: v.reason });
+  }
+
+  lock.waitLock(10000);
+
+  // Trvalá ochrana proti opakovanému použitiu toho istého sessionId
+  var orders = getOrdersSheet_();
+  var lastRow = orders.getLastRow();
+  if (lastRow >= 2) {
+    var usedIds = orders.getRange(2, 2, lastRow - 1, 1).getValues();
+    for (var i = 0; i < usedIds.length; i++) {
+      if (usedIds[i][0] === sessionId) {
+        return json_({ status: 'duplicate', name: v.name, email: v.email });
+      }
+    }
+  }
+
+  orders.appendRow([new Date(), sessionId, v.email, v.name, v.product.courseKey, v.product.course, v.amount]);
+  SpreadsheetApp.flush();
+
+  MailApp.sendEmail({
+    to: v.email,
+    subject: '🎉 Vitaj v Slow Slovak! Prístup na Zoom a materiály (' + v.product.course + ')',
+    body: buildBody_(v.name || 'študent', v.product.course, v.product.courseKey),
+    name: SENDER_NAME
+  });
+
+  // Notifikácia pre majiteľa (namiesto Web3Forms z prehliadača)
+  try {
+    MailApp.sendEmail(
+      Session.getEffectiveUser().getEmail(),
+      '🎉 Nová platba: ' + v.product.course,
+      'Študent ' + (v.name || '(bez mena)') + ' (' + v.email + ') zaplatil za kurz: ' +
+        v.product.course + '\nSuma: ' + v.amount + '\nStripe session: ' + sessionId
+    );
+  } catch (ex) {}
+
+  return json_({ status: 'ok', name: v.name, email: v.email });
+}
+
+function handleWaitlist_(data, lock) {
+  var waitlistEmail = String(data.email || '').trim();
+  if (waitlistEmail.length > 200 || !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(waitlistEmail)) {
+    return json_({ status: 'error', reason: 'invalid_email' });
+  }
+
+  // Téma len zo zoznamu – žiadny vlastný text v odosielanom e-maile
+  var topic = String(data.topic || '').replace(/^Vybraná téma:\s*/, '').trim();
+  if (ALLOWED_TOPICS.indexOf(topic) === -1) topic = ALLOWED_TOPICS[0];
+
+  lock.waitLock(10000);
+
+  var sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(WAITLIST_SHEET_NAME);
+  if (!sheet) throw new Error('Chýba hárok ' + WAITLIST_SHEET_NAME);
+
+  var rows = sheet.getDataRange().getValues();
+  for (var r = 1; r < rows.length; r++) {
+    if (String(rows[r][1]).trim().toLowerCase() === waitlistEmail.toLowerCase()) {
+      // Už je zapísaný – znovu mu nič neposielame
+      return json_({ status: 'ok', type: 'waitlist' });
+    }
+  }
+
+  // Globálny strop, aby sa endpoint nedal použiť na rozosielanie spamu
+  var cache = CacheService.getScriptCache();
+  var count = Number(cache.get('waitlist_count') || 0);
+  if (count >= WAITLIST_MAX_PER_HOUR) {
+    return json_({ status: 'ok', type: 'waitlist' });
+  }
+  cache.put('waitlist_count', String(count + 1), 3600);
+
+  sheet.appendRow([new Date(), waitlistEmail, topic]);
+
+  var unsubLink = buildUnsubscribeLink_(waitlistEmail);
+  MailApp.sendEmail({
+    to: waitlistEmail,
+    subject: '⏳ Úspešne zapísané: Čakacia listina Slow Slovak',
+    body: 'Ahoj,\n\nďakujem ti za záujem! Tvoj e-mail ' + waitlistEmail +
+      ' sme zaregistrovali na čakaciu listinu pre tému: ' + topic + '.\n\n' +
+      'Hneď ako kurz oficiálne spustíme, dáme ti vedieť ako prvému.\n\n' +
+      'Ak sa chceš kedykoľvek odhlásiť z odoberania noviniek, klikni sem:\n' + unsubLink +
+      '\n\nS pozdravom,\nSlow Slovak',
+    name: SENDER_NAME
+  });
+
+  return json_({ status: 'ok', type: 'waitlist' });
+}
+
+// ==========================================
+// OVERENIE PLATBY CEZ STRIPE API
+// ==========================================
+function verifyStripeSession_(sessionId, expectedOrderId) {
+  if (!sessionId || !/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId)) {
+    return { ok: false, reason: 'invalid_session_id' };
+  }
+
+  var secretKey = PropertiesService.getScriptProperties().getProperty('STRIPE_SECRET_KEY');
+  if (!secretKey) {
+    return { ok: false, reason: 'server_not_configured' };
+  }
+
+  try {
+    var response = UrlFetchApp.fetch(
+      'https://api.stripe.com/v1/checkout/sessions/' + encodeURIComponent(sessionId),
+      {
+        method: 'get',
+        headers: { Authorization: 'Bearer ' + secretKey },
+        muteHttpExceptions: true
+      }
+    );
+
+    if (response.getResponseCode() !== 200) {
+      return { ok: false, reason: 'stripe_api_error' };
+    }
+
+    var session = JSON.parse(response.getContentText());
+
+    if (session.payment_status !== 'paid') {
+      return { ok: false, reason: 'not_paid' };
+    }
+
+    // Ak frontend poslal orderId, musí sedieť (chýbajúce orderId v session = nesúlad)
+    if (expectedOrderId && session.client_reference_id !== expectedOrderId) {
+      return { ok: false, reason: 'order_id_mismatch' };
+    }
+
+    // Kurz určuje Stripe (podľa Payment Linku), nie prehliadač
+    var product = PAYMENT_LINKS[session.payment_link];
+    if (!product) {
+      return { ok: false, reason: 'unknown_product' };
+    }
+
+    var details = session.customer_details || {};
+    var email = String(details.email || session.customer_email || '').trim();
+    if (!email) {
+      return { ok: false, reason: 'missing_email' };
+    }
+
+    var amount = (typeof session.amount_total === 'number')
+      ? (session.amount_total / 100) + ' ' + String(session.currency || '').toUpperCase()
+      : '';
+
+    return {
+      ok: true,
+      email: email,
+      name: String(details.name || '').slice(0, 100),
+      product: product,
+      amount: amount
+    };
+  } catch (err) {
+    console.error(err);
+    return { ok: false, reason: 'exception' };
+  }
+}
+
+// ==========================================
+// 3. HROMADNÝ ROZPOSIEL NOVINIEK (spúšťa sa ručne z editora)
+// ==========================================
+function poslatHromadnyNewsletter() {
+  var sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(WAITLIST_SHEET_NAME);
+  var range = sheet.getDataRange().getValues();
+
+  var subject = "🚀 Nový kurz Slow Slovak je spustený! (Špeciálna zľava)";
+  var successCount = 0;
+
+  for (var i = 1; i < range.length; i++) {
+    var email = String(range[i][1] || '').trim();
+    if (!email) continue;
+
+    var body = "Ahoj,\n\nsľúbili sme ti, že ti dáme vedieť, keď dokončíme nový kurz. Ten čas nastal!\n\n" +
+               "Pozri sa na našu ponuku na webe a využi exkluzívnu 15% zľavu pre členov čakacej listiny.\n\n" +
+               "Teším sa na teba!\nSlow Slovak\n\n" +
+               "--------------------------------------------------\n" +
+               "Ak už nechceš dostávať tieto správy, môžeš sa kedykoľvek odhlásiť tu:\n" + buildUnsubscribeLink_(email);
+
+    try {
+      MailApp.sendEmail(email, subject, body, { name: SENDER_NAME });
+      successCount++;
+    } catch (err) {
+      console.error("Chyba pri odosielaní (riadok " + (i + 1) + "): " + err);
+    }
+  }
+
+  Logger.log("Newsletter odoslaný pre " + successCount + " adresátov.");
+}
+
+// ==========================================
+// POMOCNÉ FUNKCIE
+// ==========================================
+function buildBody_(name, course, courseKey) {
+  var lines = [];
+  lines.push('Ahoj ' + name + ',');
+  lines.push('');
+  lines.push('ďakujem ti za prihlásenie do kurzu ' + course + '! Tvoja platba prebehla úspešne.');
+  lines.push('');
+  lines.push('👉 PRIPOJENIE NA LEKCIU (ZOOM):');
+  lines.push('Odkaz na pripojenie: https://us02web.zoom.us/j/PRIKLAD');
+  lines.push('');
+  lines.push('📚 ŠTUDIJNÉ MATERIÁLY (PDF):');
+  lines.push('Pracovné listy nájdeš tu: https://drive.google.com/drive/folders/PRIKLAD');
+  lines.push('');
+  lines.push('Teším sa na teba na hodine!');
+  lines.push('Slow Slovak');
+  return lines.join('\n');
+}
+
+function getOrdersSheet_() {
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var sheet = ss.getSheetByName(ORDERS_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(ORDERS_SHEET_NAME);
+    sheet.appendRow(['Dátum', 'Stripe session', 'E-mail', 'Meno', 'courseKey', 'Kurz', 'Suma']);
+  }
+  return sheet;
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function escapeHtml_(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function notifyOwnerOfError_(err, type) {
+  try {
+    var cache = CacheService.getScriptCache();
+    if (cache.get('error_mail_sent')) return; // obmedzenie – nezahltiť schránku
+    cache.put('error_mail_sent', '1', ERROR_MAIL_COOLDOWN_SEC);
+
+    var owner = Session.getEffectiveUser().getEmail();
+    MailApp.sendEmail(owner, '⚠️ Slow Slovak: chyba pri spracovaní',
+      'Chyba: ' + err + '\nTyp požiadavky: ' + type +
+      '\n\nĎalšie chyby v najbližších ' + (ERROR_MAIL_COOLDOWN_SEC / 60) +
+      ' minútach sa neposielajú – pozri Executions log v Apps Script.');
+  } catch (ex) {}
+}
+
+// ==========================================
+// PODPÍSANÝ TOKEN PRE UNSUBSCRIBE ODKAZY
+// ==========================================
+function buildUnsubscribeLink_(email) {
+  return ScriptApp.getService().getUrl() + "?action=unsubscribe&email=" +
+    encodeURIComponent(email) + "&token=" + generateUnsubscribeToken_(email);
+}
+
+function generateUnsubscribeToken_(email) {
+  var secret = PropertiesService.getScriptProperties().getProperty('UNSUBSCRIBE_SECRET');
+  if (!secret) {
+    throw new Error('Chýba Script Property UNSUBSCRIBE_SECRET.');
+  }
+  var signature = Utilities.computeHmacSha256Signature(email.toLowerCase(), secret);
+  return signature.map(function (byte) {
+    var v = (byte < 0 ? byte + 256 : byte).toString(16);
+    return v.length === 1 ? '0' + v : v;
+  }).join('');
+}
+
+function verifyUnsubscribeToken_(email, token) {
+  if (!token) return false;
+  var expected = generateUnsubscribeToken_(email);
+  if (expected.length !== token.length) return false;
+  var diff = 0;
+  for (var i = 0; i < expected.length; i++) {
+    diff |= expected.charCodeAt(i) ^ token.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+// Spusti raz ručne z editora, aby skript dostal povolenie volať Stripe API
+function autorizujExternyPristup() {
+  UrlFetchApp.fetch('https://api.stripe.com', { muteHttpExceptions: true });
+}

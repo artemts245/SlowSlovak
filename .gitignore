@@ -6,3 +6,10 @@ secure_checkout.py
 /app.js
 /questions.js
 /styles.css
+
+# lokálne poznámky (necommitovať)
+Text File.txt
+
+# generované pri nasadení (tailwind/README.md)
+Web/tailwind.css
+tailwindcss-linux-x64

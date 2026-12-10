@@ -785,21 +785,24 @@ window.addEventListener('DOMContentLoaded', () => {
 function verifyStripeSessionAndCompleteOrder(sessionId) {
     const savedOrder = JSON.parse(localStorage.getItem('slowslovak_pending_order') || '{}');
 
+    // Backend si platbu overí priamo v Stripe a e-mail s materiálmi pošle sám.
+    // Meno, e-mail ani kurz sa neposielajú – berú sa zo Stripe session.
     fetch(GOOGLE_SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
-            type: 'verify_payment',
+            type: 'fulfill',
             sessionId: sessionId,
-            orderId: savedOrder.orderId || null
+            orderId: savedOrder.orderId || ''
         })
     })
         .then(res => res.json())
         .then(result => {
-            if (result && result.paid === true) {
-                completeOrder(sessionId);
+            if (result && (result.status === 'ok' || result.status === 'duplicate')) {
+                showOrderSuccess(result.name || savedOrder.name, result.email || savedOrder.email);
+                localStorage.removeItem('slowslovak_pending_order');
             } else {
-                console.warn('Backend potvrdil, že platba NEBOLA overená:', result);
+                console.warn('Backend platbu neoveril:', result);
                 alert('Platbu sa nepodarilo potvrdiť. Ak si zaplatil/a, napíš nám prosím e-mail.');
             }
         })
@@ -810,14 +813,10 @@ function verifyStripeSessionAndCompleteOrder(sessionId) {
 }
 
 // ==========================================
-// 9. ZOBRAZENIE MATERIÁLOV NA WEBE + ODOSLANIE MAILOV
+// 9. ZOBRAZENIE POTVRDENIA NA WEBE
+// (e-maily študentovi aj majiteľovi posiela backend po overení platby)
 // ==========================================
-function completeOrder(sessionId) {
-    const savedOrder = JSON.parse(localStorage.getItem('slowslovak_pending_order') || '{}');
-    const studentName = savedOrder.name || 'študent';
-    const studentEmail = (savedOrder.email || '').trim();
-    const courseName = savedOrder.course || 'Kurz Slow Slovak';
-
+function showOrderSuccess(studentName, studentEmail) {
     const modal = document.getElementById('checkout-modal');
     const stepCheckout = document.getElementById('modal-step-checkout');
     const stepSuccess = document.getElementById('modal-step-success');
@@ -829,43 +828,9 @@ function completeOrder(sessionId) {
 
         const nameEl = document.getElementById('success-student-name');
         const emailEl = document.getElementById('success-student-email');
-        if (nameEl) nameEl.innerText = studentName;
-        if (emailEl) emailEl.innerText = studentEmail;
+        if (nameEl) nameEl.innerText = studentName || 'študent';
+        if (emailEl) emailEl.innerText = studentEmail || '';
     }
-
-    if (!studentEmail) return;
-
-    fetch(GOOGLE_SCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-            sessionId: sessionId || '',
-            orderId: savedOrder.orderId || ('ORD-' + Date.now()),
-            name: studentName,
-            email: studentEmail,
-            course: courseName,
-            courseKey: savedOrder.courseKey || selectedCourseKey,
-            packageId: savedOrder.packageId || selectedPackageId,
-            packageName: savedOrder.packageName || selectedPackageName,
-            price: savedOrder.price || selectedPackagePrice
-        })
-    }).catch(err => console.error("Chyba pri odosielaní Google mailu:", err));
-
-    fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-            access_key: "761c7100-3230-4f6c-8f40-90de140f8426",
-            subject: `🎉 Nová platba: ${courseName} (${studentName})`,
-            from_name: "Slow Slovak Predaj",
-            name: studentName,
-            email: studentEmail,
-            message: `Skvelá správa!\n\nŠtudent ${studentName} (${studentEmail}) práve zaplatil za kurz: ${courseName}.`
-        })
-    }).catch(err => console.error("Chyba pri odosielaní Web3Forms:", err));
-
-    localStorage.removeItem('slowslovak_pending_order');
 }
 
 function downloadSampleMaterial() {
