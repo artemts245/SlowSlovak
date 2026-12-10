@@ -747,18 +747,22 @@ function processSimulatedPayment(event) {
 
     localStorage.setItem('slowslovak_pending_order', JSON.stringify(orderPayload));
 
+    // Jeden Stripe Payment Link na každý balík (kľúč "kurz:balík").
+    // Cena sa platí podľa odkazu, takže musí sedieť s cenou balíka v COURSES_DATA.
     const stripeLinks = {
-        "Slovenská prvá pomoc (Minikurz)": "https://buy.stripe.com/TVOJ_LINK_ZA_29_EUR",
-        "Záhada menom SA a SI": "https://buy.stripe.com/test_6oU14m5jy0v59Tz3NPgYU00",
-        "Ťažké témy B1 / Príprava A2+": "https://buy.stripe.com/TVOJ_LINK_PRE_B1_ALEBO_A2"
+        "prvapomoc:minikurz": "https://buy.stripe.com/8x214n6yI1NqfahgYf3F605",
+        "sasi:basic":         "https://buy.stripe.com/28EdR96yIeAc7HP5fx3F600",
+        "sasi:plus":          "https://buy.stripe.com/4gM4gzbT24ZC9PXdM33F602",
+        "b1:standard":        "https://buy.stripe.com/8x228r5uEcs47HPbDV3F603",
+        "b1:a2sim":           "https://buy.stripe.com/dRm3cv2iseAc7HP37p3F604"
     };
 
-    const targetStripeUrl = stripeLinks[courseTitle];
+    const targetStripeUrl = stripeLinks[`${selectedCourseKey}:${selectedPackageId}`];
 
     if (targetStripeUrl && !targetStripeUrl.includes("TVOJ_LINK")) {
         window.location.href = `${targetStripeUrl}?prefilled_email=${encodeURIComponent(email)}&client_reference_id=${encodeURIComponent(orderPayload.orderId)}`;
     } else {
-        console.error(`Chýba platný Stripe odkaz pre kurz "${courseTitle}". Objednávka sa NEDOKONČUJE bez platby.`);
+        console.error(`Chýba platný Stripe odkaz pre "${selectedCourseKey}:${selectedPackageId}" (${courseTitle}). Objednávka sa NEDOKONČUJE bez platby.`);
         alert('Platbu pre tento kurz momentálne nie je možné spracovať. Skús to prosím neskôr alebo nás kontaktuj.');
     }
 }

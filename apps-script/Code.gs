@@ -14,13 +14,68 @@ var SPREADSHEET_ID = "1DNZPFHPzCAf-i_LH1QC_EEze6Wq4O6cgGyi6ulVhAps";
 var ORDERS_SHEET_NAME = "Objednávky";
 var WAITLIST_SHEET_NAME = "Zaradení";
 
-// Stripe Payment Link ID -> kurz.
+// Stripe Payment Link ID -> balík (jeden odkaz na každý balík).
 // ID nájdeš v Stripe Dashboard → Payment Links (začína "plink_").
 // Pozor: testovacie a ostré odkazy majú rôzne ID.
 var PAYMENT_LINKS = {
-  'plink_DOPLN_PRVA_POMOC': { courseKey: 'prvapomoc', course: 'Slovenská prvá pomoc (Minikurz)' },
-  'plink_1UURysD4DtQ18X4belf7Zk1O':       { courseKey: 'sasi',      course: 'Záhada menom SA a SI' },
-  'plink_DOPLN_B1':         { courseKey: 'b1',        course: 'Ťažké témy B1 / Príprava A2+' }
+  // ostré
+  'plink_1UlEdODY5sjV5dD9opkuvUD8': { pkg: 'prvapomoc:minikurz' },
+  'plink_1UhadRDY5sjV5dD9inFqJYBE': { pkg: 'sasi:basic' },
+  'plink_1UlEZODY5sjV5dD9o6FKukLJ': { pkg: 'sasi:plus' },
+  'plink_1UlEahDY5sjV5dD9hNL6LqNS': { pkg: 'b1:standard' },
+  'plink_1UlEbhDY5sjV5dD9nc3Il6WF': { pkg: 'b1:a2sim' },
+  // testovací (sandbox) – funguje len s sk_test_ kľúčom
+  'plink_1UURysD4DtQ18X4belf7Zk1O': { pkg: 'sasi:basic' }
+};
+
+// Obsah e-mailu po zaplatení pre každý balík.
+// zoom / materials: odkazy, ktoré študent dostane; null = riadok sa vynechá.
+var PACKAGES = {
+  'prvapomoc:minikurz': {
+    courseKey: 'prvapomoc',
+    course: 'Slovenská prvá pomoc (Minikurz)',
+    intro: 'ďakujem ti za kúpu minikurzu Slovenská prvá pomoc! Všetko máš k dispozícii hneď.',
+    zoom: null,
+    materials: 'https://drive.google.com/drive/folders/DOPLN_PRVA_POMOC',
+    extra: 'Nájdeš tam video lekcie, prehľadové tabuľky a PDF rozbor všetkých otázok z testu.',
+    outro: 'Prajem ti veľa „aha“ momentov!'
+  },
+  'sasi:basic': {
+    courseKey: 'sasi',
+    course: 'Záhada menom SA a SI – Základný balík',
+    intro: 'ďakujem ti za prihlásenie do kurzu Záhada menom SA a SI!',
+    zoom: 'https://us02web.zoom.us/j/DOPLN_SASI',
+    materials: 'https://drive.google.com/drive/folders/DOPLN_SASI',
+    extra: 'Kurz má 4 živé lekcie cez Zoom. Záznam a pracovné listy dostaneš po každej hodine.',
+    outro: 'Teším sa na teba na hodine!'
+  },
+  'sasi:plus': {
+    courseKey: 'sasi',
+    course: 'Záhada menom SA a SI – Balík PLUS',
+    intro: 'ďakujem ti za prihlásenie do kurzu Záhada menom SA a SI (Balík PLUS)!',
+    zoom: 'https://us02web.zoom.us/j/DOPLN_SASI',
+    materials: 'https://drive.google.com/drive/folders/DOPLN_SASI',
+    extra: 'Okrem 4 živých lekcií ti opravím domáce úlohy a čaká ťa 30-minútová súkromná konzultácia. Termín konzultácie si dohodneme e-mailom – stačí odpovedať na túto správu.',
+    outro: 'Teším sa na teba na hodine!'
+  },
+  'b1:standard': {
+    courseKey: 'b1',
+    course: 'Ťažké témy B1 – Skupinový kurz',
+    intro: 'ďakujem ti za prihlásenie do skupinového kurzu Ťažké témy B1!',
+    zoom: 'https://us02web.zoom.us/j/DOPLN_B1',
+    materials: 'https://drive.google.com/drive/folders/DOPLN_B1',
+    extra: 'Kurz má 5 živých lekcií cez Zoom v malej skupine. Cvičenia a záznamy dostaneš po každej hodine.',
+    outro: 'Teším sa na teba na hodine!'
+  },
+  'b1:a2sim': {
+    courseKey: 'b1',
+    course: 'Simulátor a príprava na skúšku A2',
+    intro: 'ďakujem ti za kúpu Simulátora a prípravy na skúšku A2!',
+    zoom: null,
+    materials: 'https://drive.google.com/drive/folders/DOPLN_A2SIM',
+    extra: 'Nájdeš tam cvičné testy A2, tréning počúvania a porozumenia aj vzorové odpovede.',
+    outro: 'Držím ti palce na skúške!'
+  }
 };
 
 var ALLOWED_TOPICS = [
@@ -171,13 +226,13 @@ function handleFulfill_(data, lock) {
     }
   }
 
-  orders.appendRow([new Date(), sessionId, v.email, v.name, v.product.courseKey, v.product.course, v.amount]);
+  orders.appendRow([new Date(), sessionId, v.email, v.name, link_pkg_(v), v.product.course, v.amount]);
   SpreadsheetApp.flush();
 
   MailApp.sendEmail({
     to: v.email,
-    subject: '🎉 Vitaj v Slow Slovak! Prístup na Zoom a materiály (' + v.product.course + ')',
-    body: buildBody_(v.name || 'študent', v.product.course, v.product.courseKey),
+    subject: '🎉 Vitaj v Slow Slovak! Prístup ku kurzu (' + v.product.course + ')',
+    body: buildBody_(v.name || 'študent', v.product),
     name: SENDER_NAME
   });
 
@@ -281,7 +336,8 @@ function verifyStripeSession_(sessionId, expectedOrderId) {
     }
 
     // Kurz určuje Stripe (podľa Payment Linku), nie prehliadač
-    var product = PAYMENT_LINKS[session.payment_link];
+    var link = PAYMENT_LINKS[session.payment_link];
+    var product = link && PACKAGES[link.pkg];
     if (!product) {
       return { ok: false, reason: 'unknown_product' };
     }
@@ -343,21 +399,34 @@ function poslatHromadnyNewsletter() {
 // ==========================================
 // POMOCNÉ FUNKCIE
 // ==========================================
-function buildBody_(name, course, courseKey) {
+function buildBody_(name, p) {
   var lines = [];
   lines.push('Ahoj ' + name + ',');
   lines.push('');
-  lines.push('ďakujem ti za prihlásenie do kurzu ' + course + '! Tvoja platba prebehla úspešne.');
+  lines.push(p.intro + ' Tvoja platba prebehla úspešne.');
   lines.push('');
-  lines.push('👉 PRIPOJENIE NA LEKCIU (ZOOM):');
-  lines.push('Odkaz na pripojenie: https://us02web.zoom.us/j/PRIKLAD');
-  lines.push('');
-  lines.push('📚 ŠTUDIJNÉ MATERIÁLY (PDF):');
-  lines.push('Pracovné listy nájdeš tu: https://drive.google.com/drive/folders/PRIKLAD');
-  lines.push('');
-  lines.push('Teším sa na teba na hodine!');
+  if (p.zoom) {
+    lines.push('👉 PRIPOJENIE NA LEKCIU (ZOOM):');
+    lines.push(p.zoom);
+    lines.push('');
+  }
+  if (p.materials) {
+    lines.push('📚 MATERIÁLY:');
+    lines.push(p.materials);
+    lines.push('');
+  }
+  if (p.extra) {
+    lines.push(p.extra);
+    lines.push('');
+  }
+  lines.push(p.outro);
   lines.push('Slow Slovak');
   return lines.join('\n');
+}
+
+function link_pkg_(v) {
+  for (var k in PACKAGES) if (PACKAGES[k] === v.product) return k;
+  return v.product.courseKey;
 }
 
 function getOrdersSheet_() {
@@ -365,7 +434,7 @@ function getOrdersSheet_() {
   var sheet = ss.getSheetByName(ORDERS_SHEET_NAME);
   if (!sheet) {
     sheet = ss.insertSheet(ORDERS_SHEET_NAME);
-    sheet.appendRow(['Dátum', 'Stripe session', 'E-mail', 'Meno', 'courseKey', 'Kurz', 'Suma']);
+    sheet.appendRow(['Dátum', 'Stripe session', 'E-mail', 'Meno', 'Balík', 'Kurz', 'Suma']);
   }
   return sheet;
 }
