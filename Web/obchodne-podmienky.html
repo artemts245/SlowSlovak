@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'self'; base-uri 'self'; object-src 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Obchodné podmienky | Slow Slovak</title>
+    <meta name="theme-color" content="#1E1B4B">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23D95D39'/><text x='50%' y='54%' dominant-baseline='central' text-anchor='middle' fill='white' font-family='Georgia, serif' font-weight='bold' font-size='64'>S</text></svg>">
+    <link rel="stylesheet" href="tailwind.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="vendor/lucide-1.89.0.min.js"></script>
+    <script src="lang.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .legal h1 { font-family: 'Fraunces', serif; font-weight: 700; font-size: 2rem; line-height: 1.2; color: #1E1B4B; }
+        .legal .meta { color: #78716c; font-size: .85rem; margin-top: .25rem; }
+        .legal h2 { font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.3rem; color: #1E1B4B; margin-top: 2rem; margin-bottom: .5rem; }
+        .legal h3 { font-weight: 700; color: #1E1B4B; margin-top: 1.25rem; margin-bottom: .4rem; }
+        .legal p, .legal li, .legal td, .legal th { font-size: .95rem; line-height: 1.65; color: #292524; }
+        .legal p { margin-top: .6rem; }
+        .legal ul { list-style: disc; padding-left: 1.25rem; margin-top: .5rem; }
+        .legal li { margin-top: .3rem; }
+        .legal a { color: #D95D39; text-decoration: underline; }
+        .legal .box { background: #fff; border: 1px solid #e7e5e4; border-radius: 1rem; padding: .75rem 1.25rem 1rem; }
+        .legal table { width: 100%; border-collapse: collapse; margin-top: .75rem; display: block; overflow-x: auto; }
+        .legal th, .legal td { border: 1px solid #e7e5e4; padding: .5rem .6rem; text-align: left; vertical-align: top; font-size: .85rem; }
+        .legal th { background: #F2ECE4; }
+    </style>
+</head>
+<body class="bg-cream text-indigo-950 font-sans antialiased">
+
+    <!-- BETA BANNER -->
+    <div class="bg-amber-400 text-indigo-950 text-xs font-semibold py-1.5 px-4 text-center">
+        🚧 BETA verzia Slow Slovak – web ešte stále dolaďujeme. Všetky A1 testy sú teraz úplne zadarmo!
+    </div>
+
+    <!-- POMOCNÝ PREKLAD (rovnaký ako na hlavnej stránke, ovládanie v lang.js) -->
+    <div class="bg-indigo-950 text-indigo-100 text-xs sm:text-sm py-2 px-4 border-b border-indigo-900">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="font-medium">Režim pomalej slovenčiny (Slow Slovak)</span>
+            </div>
+            <div class="relative ml-auto" id="lang-dropdown-wrapper">
+                <div class="flex items-center gap-2">
+                    <span class="text-indigo-300 hidden sm:inline">Pomocný preklad na webe:</span>
+                    <button type="button" id="lang-dropdown-trigger" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-900 hover:bg-indigo-800 border border-indigo-700 text-xs font-semibold text-white transition shadow-sm">
+                        <i data-lucide="globe" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span id="lang-current-label">🇸🇰 Iba SK</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-indigo-300"></i>
+                    </button>
+                </div>
+                <div id="lang-dropdown-menu" class="hidden absolute right-0 mt-2 w-52 rounded-2xl bg-white text-indigo-950 shadow-xl border border-stone-200 py-1.5 z-50">
+                    <button type="button" data-lang="sk" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-amber-50 flex items-center justify-between transition">
+                        <span>🇸🇰 Iba slovenčina (SK)</span><span data-lang-check="sk" class="text-terracotta font-bold">✓</span>
+                    </button>
+                    <button type="button" data-lang="ua" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-amber-50 flex items-center justify-between transition">
+                        <span>🇺🇦 + Ukrajinčina (UA)</span><span data-lang-check="ua" class="text-terracotta font-bold opacity-0">✓</span>
+                    </button>
+                    <button type="button" data-lang="ru" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-amber-50 flex items-center justify-between transition">
+                        <span>🇷🇺 + Ruština (RU)</span><span data-lang-check="ru" class="text-terracotta font-bold opacity-0">✓</span>
+                    </button>
+                    <button type="button" data-lang="en" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-amber-50 flex items-center justify-between transition">
+                        <span>🇬🇧 + Angličtina (EN)</span><span data-lang-check="en" class="text-terracotta font-bold opacity-0">✓</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header class="bg-white/90 border-b border-stone-200 sticky top-0 z-40 backdrop-blur">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <a href="index.html" class="flex items-center gap-2 font-serif font-bold text-lg text-indigo-950">
+                <span class="w-8 h-8 rounded-lg bg-terracotta text-white flex items-center justify-center">S</span>
+                Slow Slovak
+            </a>
+            <a href="index.html" class="text-sm font-semibold text-stone-600 hover:text-terracotta transition">← Späť<span class="hidden sm:inline"> na hlavnú stránku</span></a>
+        </div>
+    </header>
+
+    
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10 legal">
+        <h1>Obchodné podmienky</h1>
+        <p class="meta">Platné a účinné od 11. 12. 2026</p>
+
+        <h2>1. Kto vám kurzy poskytuje</h2>
+        <p><strong>Petra Fojtů</strong><br>
+Adresa: <em>bude doplnená</em><br>
+IČO: <em>bude doplnené</em><br>
+E-mail: <a href="mailto:taksahovori68@gmail.com">taksahovori68@gmail.com</a> · Telefón: <a href="tel:+421903043951">+421 903 043 951</a><br>
+Web: slowslovak.sk</p>
+        <p>(ďalej „poskytovateľ“). Orgán dozoru: Slovenská obchodná inšpekcia, príslušný inšpektorát SOI (www.soi.sk).</p>
+
+        <h2>2. Čo ponúkame</h2>
+        <ul>
+            <li><strong>Minikurz „Slovenská prvá pomoc“</strong> – digitálny obsah: videá a PDF učebnica na Google Drive.</li>
+            <li><strong>Simulátor skúšky A2</strong> – digitálny obsah: online test na webe slowslovak.sk s osobným prístupom na 6 mesiacov.</li>
+            <li><strong>Skupinové kurzy „Záhada menom SA a SI“ a „Ťažké témy B1“</strong> – služba: živé lekcie cez Zoom v malej skupine, PDF materiály a záznamy hodín. Balík PLUS obsahuje navyše opravu domácich úloh a jednu 30-minútovú súkromnú konzultáciu.</li>
+        </ul>
+        <p>Rozsah, počet lekcií a cena každého kurzu sú uvedené na webe pri kurze a na platobnej stránke pred zaplatením. Bezplatné testy na webe nie sú predmetom týchto podmienok.</p>
+
+        <h2>3. Objednávka, cena a platba</h2>
+        <p>Kurz si objednáte na webe slowslovak.sk výberom kurzu a variantu. Následne vás presmerujeme na platobnú stránku Stripe, kde zadáte e-mail a platobné údaje. Zmluva vzniká úspešným zaplatením ceny.</p>
+        <p>Platby prijímame prostredníctvom služby <strong>Stripe Managed Payments</strong>. Pri nej vystupuje ako predajca (tzv. merchant of record) spoločnosť zo skupiny Stripe (Lemon Squeezy, LLC), ktorá prijíma platbu, vystavuje doklad o kúpe a rieši daň z pridanej hodnoty podľa krajiny kupujúceho. Kurz vám poskytuje poskytovateľ uvedený v bode 1. Na samotnú platbu sa vzťahujú aj podmienky spoločnosti Stripe, ktoré vidíte na platobnej stránke.</p>
+        <p>Ceny sú v eurách. Konečnú cenu vrátane prípadnej dane vidíte na platobnej stránke pred zaplatením. Platiť môžete platobnou kartou alebo inými spôsobmi, ktoré platobná stránka ponúkne (napr. Apple Pay, Google Pay).</p>
+
+        <h2>4. Ako a kedy dostanete prístup</h2>
+        <ul>
+            <li><strong>Minikurz:</strong> hneď po zaplatení vám príde e-mail a priečinok s videami a PDF na Google Drive sa sprístupní na e-mail zadaný pri platbe, najneskôr do 24 hodín.</li>
+            <li><strong>Simulátor A2:</strong> hneď po zaplatení vám príde e-mail s osobným odkazom na test. Odkaz platí 6 mesiacov odo dňa kúpy a je určený len pre vás.</li>
+            <li><strong>Skupinové kurzy:</strong> po zaplatení dostanete potvrdenie e-mailom. Termín začiatku a rozvrh lekcií vám oznámime e-mailom, odkaz na Zoom a materiály dostanete pred prvou hodinou. Materiály a záznamy sa sprístupňujú postupne podľa lekcií.</li>
+        </ul>
+        <p>Na používanie potrebujete pripojenie na internet, aktuálny webový prehliadač, pri materiáloch na Google Drive Google účet s e-mailom, ktorý ste zadali pri platbe, a pri skupinových kurzoch aplikáciu alebo prehliadačovú verziu Zoom. Ak nemáte Google účet, napíšte nám a dohodneme iný spôsob sprístupnenia.</p>
+
+        <h2>5. Odstúpenie od zmluvy</h2>
+        <p>Ako spotrebiteľ môžete od zmluvy uzavretej na diaľku odstúpiť bez udania dôvodu do <strong>14 dní</strong> odo dňa uzavretia zmluvy (zaplatenia).</p>
+        <p><strong>Digitálny obsah (minikurz, Simulátor A2):</strong> ak pred zaplatením vyjadríte výslovný súhlas so začatím poskytovania digitálneho obsahu pred uplynutím lehoty na odstúpenie a vyhlásite, že ste boli poučení, že tým strácate právo na odstúpenie, právo na odstúpenie zaniká sprístupnením obsahu. Súhlas udeľujete zaškrtnutím políčka pred platbou a potvrdenie dostanete e-mailom.</p>
+        <p><strong>Služby (skupinové kurzy):</strong> ak kurz začne pred uplynutím 14-dňovej lehoty na základe vášho výslovného súhlasu a odstúpite po jeho začatí, uhradíte pomernú časť ceny za lekcie poskytnuté do odstúpenia. Po úplnom poskytnutí služby právo na odstúpenie zaniká, ak ste so začatím vopred výslovne súhlasili.</p>
+        <p>Odstúpenie nám pošlite e-mailom na <a href="mailto:taksahovori68@gmail.com">taksahovori68@gmail.com</a> – môžete použiť vzorový formulár nižšie. Platbu vám vrátime do 14 dní od doručenia odstúpenia tým istým spôsobom, akým ste platili, bez ďalších poplatkov.</p>
+
+        <h3>Vzorový formulár na odstúpenie od zmluvy</h3>
+        <div class="box">
+            <p>Komu: Petra Fojtů, taksahovori68@gmail.com</p>
+            <p>Týmto oznamujem, že odstupujem od zmluvy na tento kurz: ……………………</p>
+            <p>Dátum objednávky (zaplatenia): …………… · Meno a priezvisko: …………………… · E-mail použitý pri platbe: ……………………</p>
+            <p>Dátum: …………… · Podpis (len ak sa formulár posiela v papierovej podobe)</p>
+        </div>
+
+        <h2>6. Reklamácie</h2>
+        <p>Ak kurz alebo materiály nefungujú tak, ako majú (napr. nejde otvoriť priečinok, odkaz na test, chýba záznam hodiny), napíšte nám na <a href="mailto:taksahovori68@gmail.com">taksahovori68@gmail.com</a>. Reklamáciu vybavíme bez zbytočného odkladu, najneskôr do 30 dní – opravou, opätovným sprístupnením, náhradnou lekciou alebo primeranou zľavou, prípadne vrátením ceny.</p>
+        <p>Ak lekciu skupinového kurzu zrušíme my, ponúkneme náhradný termín alebo vrátime pomernú časť ceny. Ak sa skupinový kurz neotvorí (napr. pre nízky počet účastníkov), vrátime vám celú zaplatenú sumu alebo vám ponúkneme iný termín – podľa vašej voľby.</p>
+
+        <h2>7. Autorské práva a osobný prístup</h2>
+        <p>Videá, PDF materiály, testy a záznamy sú chránené autorským právom. Sú určené len pre vašu osobnú potrebu. Nesmiete ich ďalej šíriť, zdieľať, predávať ani zverejňovať. Prístup (zdieľanie priečinka, odkaz na test, odkaz na Zoom) je osobný a neprenosný.</p>
+
+        <h2>8. Riešenie sporov</h2>
+        <p>Ak nie ste spokojní s tým, ako sme vybavili vašu reklamáciu, alebo sa domnievate, že sme porušili vaše práva, môžete nás požiadať o nápravu e-mailom. Ak na žiadosť odpovieme zamietavo alebo do 30 dní neodpovieme, môžete podať návrh na alternatívne riešenie sporu subjektu alternatívneho riešenia spotrebiteľských sporov – napríklad Slovenskej obchodnej inšpekcii (www.soi.sk). Zoznam subjektov je zverejnený na webe Ministerstva hospodárstva SR.</p>
+
+        <h2>9. Záverečné ustanovenia</h2>
+        <p>Tieto podmienky sa riadia právom Slovenskej republiky, najmä Občianskym zákonníkom a zákonom č. 108/2024 Z. z. o ochrane spotrebiteľa. Na zmluvu sa vzťahuje znenie podmienok platné v čase zaplatenia. Spracúvanie osobných údajov upravujú <a href="ochrana-osobnych-udajov.html">Zásady ochrany osobných údajov</a>.</p>
+    </main>
+
+    <footer class="bg-white border-t border-stone-200/80 py-8 px-4 sm:px-6 mt-12">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-stone-500 text-center">
+            <span class="font-serif font-bold text-indigo-950 text-sm">Slow Slovak</span>
+            <a href="obchodne-podmienky.html" class="hover:text-terracotta underline">Obchodné podmienky</a>
+            <a href="ochrana-osobnych-udajov.html" class="hover:text-terracotta underline">Ochrana osobných údajov</a>
+            <span>© 2026</span>
+        </div>
+    </footer>
+</body>
+</html>

@@ -23,48 +23,54 @@ var PAYMENT_LINKS = {
   'plink_1UhadRDY5sjV5dD9inFqJYBE': { pkg: 'sasi:basic' },
   'plink_1UlEZODY5sjV5dD9o6FKukLJ': { pkg: 'sasi:plus' },
   'plink_1UlEahDY5sjV5dD9hNL6LqNS': { pkg: 'b1:standard' },
-  'plink_1UlEbhDY5sjV5dD9nc3Il6WF': { pkg: 'b1:a2sim' },
-  // testovací (sandbox) – funguje len s sk_test_ kľúčom
-  'plink_1UURysD4DtQ18X4belf7Zk1O': { pkg: 'sasi:basic' }
+  'plink_1UlEbhDY5sjV5dD9nc3Il6WF': { pkg: 'b1:a2sim' }
 };
 
 // Obsah e-mailu po zaplatení pre každý balík.
 // zoom / materials: odkazy, ktoré študent dostane; null = riadok sa vynechá.
+// driveFolderId: priečinok, ktorý sa po zaplatení zdieľa na e-mail kupujúceho (len čítanie).
+var DRIVE_FOLDERS = {
+  prvapomoc: '1eLeEN9XEe84maurYZ3DjSNSPl24r89_Z',
+  sasi: '1pW5jfKyxIUxCJyW7EenUMxwtHQUuquLA',
+  sasiPlus: '1RsJ2vTyLfVPA-AYzc0LqTWjVwVBYveeq',
+  b1: '1QHMRGrTLZXz9d-uaEG1uDebin2c_YLyl'
+};
 var PACKAGES = {
   'prvapomoc:minikurz': {
     courseKey: 'prvapomoc',
     course: 'Slovenská prvá pomoc (Minikurz)',
     intro: 'ďakujem ti za kúpu minikurzu Slovenská prvá pomoc! Všetko máš k dispozícii hneď.',
     zoom: null,
-    materials: 'https://drive.google.com/drive/folders/DOPLN_PRVA_POMOC',
-    extra: 'Nájdeš tam video lekcie, prehľadové tabuľky a PDF rozbor všetkých otázok z testu.',
+    materials: 'https://drive.google.com/drive/folders/1eLeEN9XEe84maurYZ3DjSNSPl24r89_Z',
+    driveFolderId: '1eLeEN9XEe84maurYZ3DjSNSPl24r89_Z',
+    extra: 'Nájdeš tam 12 krátkych videí a PDF učebnicu s cvičeniami a kľúčom. Priečinok sme zdieľali na tento e-mail – otvor ho, keď si prihlásený(á) do Google účtu s touto adresou. Ak nemáš Google účet alebo sa ti priečinok neotvorí, odpíš na tento e-mail a pomôžeme ti.',
     outro: 'Prajem ti veľa „aha“ momentov!'
   },
   'sasi:basic': {
     courseKey: 'sasi',
     course: 'Záhada menom SA a SI – Základný balík',
     intro: 'ďakujem ti za prihlásenie do kurzu Záhada menom SA a SI!',
-    zoom: 'https://us02web.zoom.us/j/DOPLN_SASI',
-    materials: 'https://drive.google.com/drive/folders/DOPLN_SASI',
-    extra: 'Kurz má 4 živé lekcie cez Zoom. Záznam a pracovné listy dostaneš po každej hodine.',
+    zoom: null,
+    materials: null,
+    extra: 'Kurz má 4 živé lekcie cez Zoom. Termín začiatku, odkaz na Zoom a prístup k materiálom ti pošleme e-mailom pred prvou hodinou. Pracovné listy a záznamy sa sprístupnia postupne po každej lekcii (na Google Drive, cez Google účet s touto e-mailovou adresou).',
     outro: 'Teším sa na teba na hodine!'
   },
   'sasi:plus': {
     courseKey: 'sasi',
     course: 'Záhada menom SA a SI – Balík PLUS',
     intro: 'ďakujem ti za prihlásenie do kurzu Záhada menom SA a SI (Balík PLUS)!',
-    zoom: 'https://us02web.zoom.us/j/DOPLN_SASI',
-    materials: 'https://drive.google.com/drive/folders/DOPLN_SASI',
-    extra: 'Okrem 4 živých lekcií ti opravím domáce úlohy a čaká ťa 30-minútová súkromná konzultácia. Termín konzultácie si dohodneme e-mailom – stačí odpovedať na túto správu.',
+    zoom: null,
+    materials: null,
+    extra: 'Kurz má 4 živé lekcie cez Zoom. Termín začiatku, odkaz na Zoom a prístup k materiálom ti pošleme e-mailom pred prvou hodinou. Okrem lekcií ti opravím domáce úlohy a čaká ťa 30-minútová súkromná konzultácia – termín si dohodneme e-mailom, stačí odpovedať na túto správu.',
     outro: 'Teším sa na teba na hodine!'
   },
   'b1:standard': {
     courseKey: 'b1',
     course: 'Ťažké témy B1 – Skupinový kurz',
     intro: 'ďakujem ti za prihlásenie do skupinového kurzu Ťažké témy B1!',
-    zoom: 'https://us02web.zoom.us/j/DOPLN_B1',
-    materials: 'https://drive.google.com/drive/folders/DOPLN_B1',
-    extra: 'Kurz má 5 živých lekcií cez Zoom v malej skupine. Cvičenia a záznamy dostaneš po každej hodine.',
+    zoom: null,
+    materials: null,
+    extra: 'Kurz má 5 živých lekcií cez Zoom v malej skupine. Termín začiatku, odkaz na Zoom a prístup k materiálom ti pošleme e-mailom pred prvou hodinou. Cvičenia a záznamy sa sprístupnia postupne po každej lekcii (na Google Drive, cez Google účet s touto e-mailovou adresou).',
     outro: 'Teším sa na teba na hodine!'
   },
   'b1:a2sim': {
@@ -72,8 +78,9 @@ var PACKAGES = {
     course: 'Simulátor a príprava na skúšku A2',
     intro: 'ďakujem ti za kúpu Simulátora a prípravy na skúšku A2!',
     zoom: null,
-    materials: 'https://drive.google.com/drive/folders/DOPLN_A2SIM',
-    extra: 'Nájdeš tam cvičné testy A2, tréning počúvania a porozumenia aj vzorové odpovede.',
+    materials: null,
+    examA2: true,   // e-mail obsahuje osobný odkaz na test A2 (ExamA2.gs)
+    extra: 'Test má 4 časti ako na skúške: počúvanie, čítanie, gramatiku a slovnú zásobu (77 úloh). Hneď po odoslaní uvidíš výsledok, správne odpovede a vysvetlenia. Test môžeš robiť opakovane.',
     outro: 'Držím ti palce na skúške!'
   }
 };
@@ -191,6 +198,16 @@ function doPost(e) {
       return handleFulfill_(data, lock);
     }
 
+    // ------------------------------------------
+    // 2D. Platený test A2 (ExamA2.gs) – prístup len s podpísaným odkazom
+    // ------------------------------------------
+    if (type === 'exam_get') {
+      return handleExamGet_(data);
+    }
+    if (type === 'exam_submit') {
+      return handleExamSubmit_(data, lock);
+    }
+
     return json_({ status: 'error' });
 
   } catch (err) {
@@ -229,10 +246,21 @@ function handleFulfill_(data, lock) {
   orders.appendRow([new Date(), sessionId, v.email, v.name, link_pkg_(v), v.product.course, v.amount]);
   SpreadsheetApp.flush();
 
+  // Minikurz: priečinok s materiálmi sa hneď zdieľa na e-mail kupujúceho.
+  // (Skupinové kurzy sa sprístupňujú postupne podľa lekcií – rieši sa zvlášť.)
+  var shareProblem = null;
+  if (v.product.driveFolderId) {
+    try {
+      DriveApp.getFolderById(v.product.driveFolderId).addViewer(v.email);
+    } catch (shareErr) {
+      shareProblem = String(shareErr);
+    }
+  }
+
   MailApp.sendEmail({
     to: v.email,
     subject: '🎉 Vitaj v Slow Slovak! Prístup ku kurzu (' + v.product.course + ')',
-    body: buildBody_(v.name || 'študent', v.product),
+    body: buildBody_(v.name || 'študent', v.product, v.email),
     name: SENDER_NAME
   });
 
@@ -242,7 +270,9 @@ function handleFulfill_(data, lock) {
       Session.getEffectiveUser().getEmail(),
       '🎉 Nová platba: ' + v.product.course,
       'Študent ' + (v.name || '(bez mena)') + ' (' + v.email + ') zaplatil za kurz: ' +
-        v.product.course + '\nSuma: ' + v.amount + '\nStripe session: ' + sessionId
+        v.product.course + '\nSuma: ' + v.amount + '\nStripe session: ' + sessionId +
+        (shareProblem ? '\n\n⚠️ Priečinok sa NEPODARILO zdieľať automaticky (' + shareProblem +
+          '). Zdieľaj ho ručne alebo pošli študentovi materiály inak.' : '')
     );
   } catch (ex) {}
 
@@ -399,7 +429,7 @@ function poslatHromadnyNewsletter() {
 // ==========================================
 // POMOCNÉ FUNKCIE
 // ==========================================
-function buildBody_(name, p) {
+function buildBody_(name, p, email) {
   var lines = [];
   lines.push('Ahoj ' + name + ',');
   lines.push('');
@@ -415,12 +445,22 @@ function buildBody_(name, p) {
     lines.push(p.materials);
     lines.push('');
   }
+  if (p.examA2 && email) {
+    lines.push('📝 TVOJ OSOBNÝ ODKAZ NA TEST A2 (platí 6 mesiacov, neposielaj ho ďalej):');
+    lines.push(buildExamA2Link_(email));
+    lines.push('');
+  }
   if (p.extra) {
     lines.push(p.extra);
     lines.push('');
   }
   lines.push(p.outro);
   lines.push('Slow Slovak');
+  lines.push('');
+  lines.push('—');
+  lines.push('Potvrdenie: pred platbou si súhlasil(a) s obchodnými podmienkami a požiadal(a) o sprístupnenie kurzu pred uplynutím 14-dňovej lehoty na odstúpenie od zmluvy. Pri digitálnom obsahu (minikurz, Simulátor A2) tým zaniká právo na odstúpenie, pri skupinovom kurze po jeho úplnom poskytnutí.');
+  lines.push('Obchodné podmienky: https://slowslovak.sk/obchodne-podmienky.html');
+  lines.push('Ochrana osobných údajov: https://slowslovak.sk/ochrana-osobnych-udajov.html');
   return lines.join('\n');
 }
 
@@ -497,4 +537,9 @@ function verifyUnsubscribeToken_(email, token) {
 // Spusti raz ručne z editora, aby skript dostal povolenie volať Stripe API
 function autorizujExternyPristup() {
   UrlFetchApp.fetch('https://api.stripe.com', { muteHttpExceptions: true });
+}
+
+// Spusti raz ručne z editora, aby skript dostal povolenie zdieľať priečinky na Google Drive
+function autorizujDrive() {
+  Logger.log(DriveApp.getFolderById(DRIVE_FOLDERS.prvapomoc).getName());
 }

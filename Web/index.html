@@ -281,6 +281,21 @@
                     </div>
                 </div>
 
+                <!-- Úplný A1 test (samostatná stránka test-a1.html) -->
+                <a href="test-a1.html" class="mb-4 p-5 sm:p-6 rounded-2xl bg-indigo-950 text-white hover:bg-indigo-900 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4 group">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-terracotta text-white">Nové • Zadarmo</span>
+                        <h3 class="font-serif font-bold text-xl sm:text-2xl mt-3">Úplný test A1 – ako na skúške</h3>
+                        <p class="text-sm text-indigo-200 mt-1">Počúvanie, čítanie, gramatika a slovná zásoba • 70 úloh • 30 – 40 minút</p>
+                        <p class="lang-ua text-xs text-indigo-300 mt-1">Повний тест A1: аудіювання, читання, граматика та лексика.</p>
+                        <p class="lang-ru text-xs text-indigo-300 mt-1">Полный тест A1: аудирование, чтение, грамматика и лексика.</p>
+                        <p class="lang-en text-xs text-indigo-300 mt-1">Full A1 exam: listening, reading, grammar and vocabulary.</p>
+                    </div>
+                    <span class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-terracotta group-hover:bg-terracottaHover font-semibold text-sm shrink-0 self-start sm:self-center">
+                        Spustiť test <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </span>
+                </a>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <!-- A1 Variant 1 (prvý) -->
                     <button onclick="startA1Test('a1_var1')" class="text-left p-5 rounded-2xl border-2 border-stone-200 hover:border-terracotta hover:bg-amber-50/40 transition flex flex-col justify-between group">
@@ -428,31 +443,31 @@
                             </p>
 
                             <div class="lang-ua text-xs bg-stone-50 p-2.5 rounded-xl text-stone-600 mb-4 border border-stone-200">
-                                <strong>Про що курс:</strong> Різниця між SA та SI, правильний порядок слів у реченні (правило 2-го місця) та зворотні дієслова без плутанини.
+                                <strong>Про що курс:</strong> Коли потрібне SA і коли ні, правильний порядок слів у реченні (правило 2-го місця) та підступні дієслова, які з SA змінюють значення.
                             </div>
                             <div class="lang-ru text-xs bg-stone-50 p-2.5 rounded-xl text-stone-600 mb-4 border border-stone-200">
-                                <strong>О чем курс:</strong> Разница между SA и SI, правильный порядок слов в предложении (правило 2-го места) и возвратные глаголы без путаницы.
+                                <strong>О чем курс:</strong> Когда нужно SA и когда нет, правильный порядок слов в предложении (правило 2-го места) и коварные глаголы, которые с SA меняют значение.
                             </div>
                             <div class="lang-en text-xs bg-stone-50 p-2.5 rounded-xl text-stone-600 mb-4 border border-stone-200">
-                                <strong>Course focus:</strong> Difference between SA and SI, natural word order (the second-position rule), and reflexive verbs in real conversation.
+                                <strong>Course focus:</strong> When to use SA and when not, natural word order (the second-position rule), and tricky verbs that change meaning with SA.
                             </div>
 
                             <ul class="space-y-2.5 text-sm text-stone-700 mb-6">
                                 <li class="flex items-start gap-2.5">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
-                                    <span><strong>Rozdiel SA vs. SI:</strong> učiť vs. učiť sa, kúpiť vs. kúpiť si</span>
+                                    <span><strong>Kedy SA a kedy nie:</strong> umývať vs. umývať sa, učiť vs. učiť sa</span>
                                 </li>
                                 <li class="flex items-start gap-2.5">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
-                                    <span><strong>Slovosled bez stresu:</strong> kam dať SA/SI vo vete</span>
+                                    <span><strong>Slovosled bez stresu:</strong> pravidlo druhého miesta vo vete</span>
                                 </li>
                                 <li class="flex items-start gap-2.5">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
-                                    <span><strong>Zradné slovesá:</strong> páčiť sa mi, zdať sa, baviť sa</span>
+                                    <span><strong>Zradné slovesá:</strong> páčiť sa, dať sa, dostať sa, mať sa, hrať sa</span>
                                 </li>
                                 <li class="flex items-start gap-2.5">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
-                                    <span>4 týždne (4x 60 min Zoom) + pracovné listy a záznam</span>
+                                    <span>4 týždne (4x 60 min Zoom) + PDF pracovný zošit a záznamy</span>
                                 </li>
                             </ul>
                         </div>
@@ -468,7 +483,7 @@
                             </div>
 
                             <button onclick="openCourseModal('sasi')" class="w-full py-3.5 px-5 rounded-xl bg-terracotta hover:bg-terracottaHover text-white font-semibold text-sm shadow-md shadow-terracotta/20 transition flex items-center justify-center gap-2">
-                                <span>Čoskoro (Získať upozornenie)</span>
+                                <span>Prihlásiť sa na kurz</span>
                                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -490,31 +505,31 @@
                             </p>
 
                             <div class="lang-ua text-xs bg-stone-50 p-2.5 rounded-xl text-stone-600 mb-4 border border-stone-200">
-                                <strong>Про що курс:</strong> Доконаний і недоконаний вид дієслів, умовний спосіб (keby som...), складні прийменники та розмовна практика B1.
+                                <strong>Про що курс:</strong> Дієслова з прийменниками (zvykať si na, starať sa o), складні прийменники та відмінки, SA/SI на рівні B1, лексика роботи та онлайн-покупок і твір рівня B1.
                             </div>
                             <div class="lang-ru text-xs bg-stone-50 p-2.5 rounded-xl text-stone-600 mb-4 border border-stone-200">
-                                <strong>О чем курс:</strong> Совершенный и несовершенный вид глаголов, условное наклонение (keby som...), сложные предлоги и разговорная практика B1.
+                                <strong>О чем курс:</strong> Глаголы с предлогами (zvykať si na, starať sa o), сложные предлоги и падежи, SA/SI на уровне B1, лексика работы и онлайн-покупок и сочинение уровня B1.
                             </div>
                             <div class="lang-en text-xs bg-stone-50 p-2.5 rounded-xl text-stone-600 mb-4 border border-stone-200">
-                                <strong>Course focus:</strong> Verb aspect (písal vs. napísal), conditionals (keby som...), tricky prepositions, and active B1 speaking fluency.
+                                <strong>Course focus:</strong> Verbs with prepositions (zvykať si na, starať sa o), tricky prepositions and cases, SA/SI at B1 level, work and online-shopping vocabulary, and B1 essay writing.
                             </div>
 
                             <ul class="space-y-2.5 text-sm text-stone-700 mb-6">
                                 <li class="flex items-start gap-2.5">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
-                                    <span><strong>Vid slovies:</strong> rozdiel medzi <em>robil som</em> a <em>urobil som</em></span>
+                                    <span><strong>Väzby slovies:</strong> <em>zvykať si na</em>, <em>starať sa o</em>, <em>dúfať v</em></span>
                                 </li>
                                 <li class="flex items-start gap-2.5">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
-                                    <span><strong>Podmienky (Keby som...):</strong> zdvorilé prosby a želania</span>
+                                    <span><strong>Predložky a pády v praxi:</strong> okrem × vrátane, kvôli × vďaka, genitív plurálu</span>
                                 </li>
                                 <li class="flex items-start gap-2.5">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
-                                    <span><strong>Predložky a pády v praxi:</strong> najčastejšie pasce B1</span>
+                                    <span><strong>Sloh na úrovni B1</strong> + slovná zásoba práce, úradov a nakupovania online</span>
                                 </li>
                                 <li class="flex items-start gap-2.5">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
-                                    <span>5 týždňov (5x 60 min Zoom) + cvičenia a nahrávky</span>
+                                    <span>5 týždňov (5x 60 min Zoom) + PDF cvičenia a nahrávky</span>
                                 </li>
                             </ul>
                         </div>
@@ -530,7 +545,7 @@
                             </div>
 
                             <button onclick="openCourseModal('b1')" class="w-full py-3.5 px-5 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
-                                <span>Čoskoro (Získať upozornenie)</span>
+                                <span>Prihlásiť sa / Simulátor A2</span>
                                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -541,42 +556,42 @@
                         <div>
                             <div class="flex items-center justify-between gap-2 text-xs font-semibold text-stone-500 mb-3">
                                 <span class="bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-lg">Pre skóre pod 80 %</span>
-                                <span class="flex items-center gap-1"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600"></i> Minikurz + PDF kľúč</span>
+                                <span class="flex items-center gap-1"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600"></i> 12 videí + PDF</span>
                             </div>
 
                             <h3 class="font-serif text-2xl font-bold text-indigo-950 mb-2">
                                 Slovenská prvá pomoc
                             </h3>
                             <p class="text-stone-600 text-sm leading-relaxed mb-5">
-                                Robíš v slovenčine chyby, ktoré robí 90 % cudzincov? V tomto praktickom minikurze sa rýchlo zbavíš najčastejších gramatických chytákov.
+                                Robíš v slovenčine chyby, ktoré robí väčšina cudzincov? Krátke videá a PDF učebnica s cvičeniami ťa ich rýchlo zbavia.
                             </p>
 
                             <div class="lang-ua text-xs bg-stone-50 p-2.5 rounded-xl text-stone-600 mb-4 border border-stone-200">
-                                <strong>Про що мінікурс:</strong> Розбір найчастіших помилок (падежі, прийменники, хибні друзі перекладача) + повний ключ із поясненнями до тесту.
+                                <strong>Про що мінікурс:</strong> Рід іменників, 4 групи дієслів і винятки, дієслово byť, минулий час і порядок слів, типові помилки. 12 відео (пояснення російською) + PDF з вправами та ключем.
                             </div>
                             <div class="lang-ru text-xs bg-stone-50 p-2.5 rounded-xl text-stone-600 mb-4 border border-stone-200">
-                                <strong>О чем мини-курс:</strong> Разбор самых частых ошибок (падежи, предлоги, ложные друзья переводчика) + полный ключ с объяснениями к тесту.
+                                <strong>О чем мини-курс:</strong> Род существительных, 4 группы глаголов и исключения, глагол byť, прошедшее время и порядок слов, типичные ошибки. 12 видео (объяснения на русском) + PDF с упражнениями и ключом.
                             </div>
                             <div class="lang-en text-xs bg-stone-50 p-2.5 rounded-xl text-stone-600 mb-4 border border-stone-200">
-                                <strong>Mini-course focus:</strong> Fix the most common grammar traps (cases, prepositions, false friends) + full answer key with explanations.
+                                <strong>Mini-course focus:</strong> Noun gender, the 4 verb groups and exceptions, the verb byť, past tense and word order, typical mistakes. 12 videos (explained in Russian) + PDF workbook with answer key.
                             </div>
 
                             <ul class="space-y-2.5 text-sm text-stone-700 mb-6">
                                 <li class="flex items-start gap-2.5">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
-                                    <span><strong>Koniec chytákom:</strong> predložky, pády a slovesné väzby</span>
+                                    <span><strong>Rod a slovesá:</strong> 4 skupiny časovania a najčastejšie výnimky</span>
                                 </li>
                                 <li class="flex items-start gap-2.5">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
-                                    <span><strong>Falošní priatelia:</strong> slovíčka, ktoré ťa v reči zrádzajú</span>
+                                    <span><strong>Byť, minulý čas a slovosled:</strong> kam patrí <em>som</em> a <em>sa</em></span>
                                 </li>
                                 <li class="flex items-start gap-2.5">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
-                                    <span><strong>Bonus zdarma:</strong> podrobné vysvetlenia ku všetkým 30 otázkam</span>
+                                    <span><strong>Typické chyby:</strong> cestovať × ísť, študovať × učiť sa a ďalšie</span>
                                 </li>
                                 <li class="flex items-start gap-2.5">
                                     <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
-                                    <span>Okamžitý prístup ihneď po zaplatení</span>
+                                    <span>12 videí + PDF učebnica (27 strán) s kľúčom, prístup ihneď po zaplatení</span>
                                 </li>
                             </ul>
                         </div>
@@ -586,13 +601,13 @@
                                 <div>
                                     <span class="text-xs text-stone-400 block">Cena minikurzu</span>
                                     <span class="font-serif text-3xl font-bold text-indigo-950">29 €</span>
-                                    <span class="text-xs text-stone-500"> / vrátane PDF rozboru</span>
+                                    <span class="text-xs text-stone-500"> / videá + PDF s kľúčom</span>
                                 </div>
                                 <span class="text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md font-medium">Ihneď k odberu</span>
                             </div>
 
                             <button onclick="openCourseModal('prvapomoc')" class="w-full py-3.5 px-5 rounded-xl bg-stone-100 hover:bg-stone-200 text-indigo-950 font-semibold text-sm transition flex items-center justify-center gap-2">
-                                <span>Čoskoro (Získať upozornenie)</span>
+                                <span>Kúpiť minikurz</span>
                                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -609,10 +624,10 @@
                                 <span>Pripravujeme ďalšie kurzy</span>
                             </div>
                             <h3 class="font-serif text-2xl sm:text-3xl font-bold">
-                                Čakáš na skloňovanie alebo skúšku A2?
+                                Čakáš na ďalšie kurzy?
                             </h3>
                             <p class="text-indigo-200 text-sm leading-relaxed">
-                                Tieto 3 špecializované minikurzy práve dokončujeme. Klikni na ten, ktorý ťa zaujíma, nechaj nám e-mail a dáme ti vedieť ako prvému (so zľavou 15 % pri spustení).
+                                Tieto minikurzy práve dokončujeme. Klikni na ten, ktorý ťa zaujíma, nechaj nám e-mail a dáme ti vedieť ako prvému (so zľavou 15 % pri spustení).
                             </p>
 
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
@@ -621,10 +636,10 @@
                                     <span class="font-bold text-sm block group-hover:text-amber-300 transition">Skloňovanie bez bolesti</span>
                                     <span class="text-[11px] text-indigo-300 block mt-1">Systém na pády a koncovky</span>
                                 </button>
-                                <button onclick="selectWaitlistTopic('Príprava na skúšku A2')" class="waitlist-topic-btn text-left p-3.5 rounded-2xl bg-indigo-900/70 hover:bg-indigo-800 border border-indigo-700/80 transition group">
-                                    <span class="text-xs text-amber-400 font-semibold block mb-1">⏳ Čoskoro</span>
-                                    <span class="font-bold text-sm block group-hover:text-amber-300 transition">Príprava na skúšku A2</span>
-                                    <span class="text-[11px] text-indigo-300 block mt-1">Oficiálne testy a občianstvo</span>
+                                <button onclick="openCourseModal('b1')" class="text-left p-3.5 rounded-2xl bg-emerald-900/40 hover:bg-emerald-900/60 border border-emerald-700/70 transition group">
+                                    <span class="text-xs text-emerald-300 font-semibold block mb-1">✓ Už dostupné</span>
+                                    <span class="font-bold text-sm block group-hover:text-amber-300 transition">Simulátor skúšky A2</span>
+                                    <span class="text-[11px] text-indigo-300 block mt-1">Online test so 4 časťami (29 €)</span>
                                 </button>
                                 <button onclick="selectWaitlistTopic('Chyby rusky a ukrajinsky hovoriacich')" class="waitlist-topic-btn text-left p-3.5 rounded-2xl bg-indigo-900/70 hover:bg-indigo-800 border border-indigo-700/80 transition group">
                                     <span class="text-xs text-amber-400 font-semibold block mb-1">⏳ Čoskoro</span>
@@ -642,6 +657,7 @@
                                 <button type="submit" class="w-full py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold text-sm transition">
                                     Upozorniť ma pri spustení
                                 </button>
+                                <p class="text-[11px] text-indigo-300 leading-snug">Odoslaním súhlasíš so zasielaním e-mailov o nových kurzoch. Odhlásiť sa môžeš kedykoľvek odkazom v e-maile. <a href="ochrana-osobnych-udajov.html" class="underline">Ochrana osobných údajov</a></p>
                             </form>
                             <p id="waitlist-success" class="hidden text-xs text-emerald-300 mt-3 font-medium">
                                 ✨ Ďakujeme! Tvoj e-mail sme zapísali. Ozveme sa ti hneď, ako kurz otvoríme.
@@ -729,7 +745,8 @@
                             <i data-lucide="chevron-down" id="faq-icon-3" class="w-5 h-5 text-terracotta shrink-0 transition-transform duration-200"></i>
                         </button>
                         <div id="faq-content-3" class="hidden px-6 pb-5 pt-1 text-sm text-stone-600 border-t border-stone-100 leading-relaxed space-y-2">
-                            <p>Platba prebieha bezpečne online kartou. Prístupový link a materiály sa ti zjavia okamžite po úhrade.</p>
+                            <p>Platba prebieha bezpečne online kartou cez Stripe. Hneď po úhrade ti príde e-mail: pri minikurze s prístupom k videám a PDF, pri Simulátore A2 s osobným odkazom na test a pri skupinových kurzoch s potvrdením – odkaz na Zoom a materiály dostaneš pred prvou hodinou.</p>
+                            <p>Materiály sú na Google Drive. Otvoríš ich cez Google účet s e-mailom, ktorý zadáš pri platbe. Ak nemáš Gmail, napíš nám a pomôžeme ti.</p>
                         </div>
                     </div>
                 </div>
@@ -753,6 +770,7 @@
                         <button type="submit" class="w-full sm:w-auto bg-terracotta hover:bg-terracottaHover text-white px-6 py-3 rounded-xl font-bold text-sm transition shadow-sm cursor-pointer">
                             Odoslať správu
                         </button>
+                        <p class="text-[11px] text-stone-400">Tvoj e-mail a správu použijeme len na odpoveď. <a href="ochrana-osobnych-udajov.html" class="underline">Ochrana osobných údajov</a></p>
                     </form>
 
                     <!-- Úspešná správa (štandardne skrytá) -->
@@ -1012,8 +1030,20 @@
                             <span class="text-xs font-bold text-indigo-950 bg-white px-2 py-0.5 rounded border border-stone-200">STRIPE</span>
                         </div>
                         <p class="text-xs text-stone-500">
-                            Po kliknutí na tlačidlo nižšie prebehne platba a ihneď získaš prístup k PDF pracovným listom a rozvrhu Zoom hodín.
+                            Platbu spracúva Stripe. Na platobnej stránke zadaj rovnaký e-mail – naň ti príde potvrdenie a prístup ku kurzu.
                         </p>
+                    </div>
+
+                    <!-- Povinné súhlasy pred platbou -->
+                    <div class="space-y-2.5 text-xs text-stone-600">
+                        <label class="flex items-start gap-2.5 cursor-pointer">
+                            <input type="checkbox" id="consent-terms" required class="mt-0.5 w-4 h-4 accent-terracotta shrink-0">
+                            <span>Prečítal(a) som si <a href="obchodne-podmienky.html" target="_blank" rel="noopener" class="underline text-terracotta">obchodné podmienky</a> a <a href="ochrana-osobnych-udajov.html" target="_blank" rel="noopener" class="underline text-terracotta">zásady ochrany osobných údajov</a> a súhlasím s obchodnými podmienkami.</span>
+                        </label>
+                        <label class="flex items-start gap-2.5 cursor-pointer">
+                            <input type="checkbox" id="consent-start" required class="mt-0.5 w-4 h-4 accent-terracotta shrink-0">
+                            <span>Žiadam o sprístupnenie kurzu ešte pred uplynutím 14-dňovej lehoty na odstúpenie od zmluvy. Beriem na vedomie, že pri digitálnom obsahu (minikurz, Simulátor A2) tým strácam právo na odstúpenie a pri skupinovom kurze ho strácam po jeho úplnom poskytnutí.</span>
+                        </label>
                     </div>
 
                     <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -1099,9 +1129,11 @@
     <!-- FOOTER -->
     <footer class="bg-white border-t border-stone-200/80 py-8 px-4 sm:px-6 mt-auto">
         <div class="max-w-6xl mx-auto flex items-center justify-center text-xs text-stone-500">
-            <div class="flex items-center gap-2">
-                <span class="font-serif font-bold text-indigo-950 text-sm">Slow Slovak</span>
-                <span>• Slovenčina zrozumiteľne a bez stresu © 2026</span>
+            <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center">
+                <span class="font-serif font-bold text-indigo-950 text-sm whitespace-nowrap">Slow Slovak</span>
+                <span>Slovenčina zrozumiteľne a bez stresu © 2026</span>
+                <a href="obchodne-podmienky.html" class="underline hover:text-terracotta">Obchodné podmienky</a>
+                <a href="ochrana-osobnych-udajov.html" class="underline hover:text-terracotta">Ochrana osobných údajov</a>
             </div>
         </div>
     </footer>

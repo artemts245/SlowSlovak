@@ -13,3 +13,10 @@ Text File.txt
 # generované pri nasadení (tailwind/README.md)
 Web/tailwind.css
 tailwindcss-linux-x64
+
+# kontext pre AI asistenta (obsahuje ID účtov)
+SLOWSLOVAK-KONTEXT.md
+screen_*.png
+
+# platený test A2 – obsahuje správne odpovede (záloha len lokálne)
+apps-script/ExamA2.gs

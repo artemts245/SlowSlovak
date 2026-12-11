@@ -3,7 +3,7 @@ const STORAGE_KEY_QUIZ = 'slow_slovak_quiz_state_v2';
 const STORAGE_KEY_LANG = 'slow_slovak_lang_v1';
 
 const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzbhdo8LfsG0pP9IOdyDfnd6MNxUsA-KCmsEE4R3QqzTWjpr-KcbNUgOpKHFWl77D0t/exec';
-const BETA_DISABLE_PAYMENTS = true;
+const BETA_DISABLE_PAYMENTS = false;
 
 // STAVOVÉ PREMENNÉ
 let activeQuizType = 'diagnostic'; // 'diagnostic' alebo kľúč z A1_TESTS_DATA
@@ -578,7 +578,7 @@ function calculateAndShowResults() {
 
     if (overallPct < 80) {
         recCourseId = 'prvapomoc';
-        customRecHeadline = `Tieto chyby robí 90 % študentov (najmä ${weakestCat.label.toLowerCase()}) → získaj minikurz „Slovenská prvá pomoc“`;
+        customRecHeadline = `Tieto chyby robí väčšina študentov (najmä ${weakestCat.label.toLowerCase()}) → získaj minikurz „Slovenská prvá pomoc“`;
     } else {
         recCourseId = 'b1';
         customRecHeadline = `Skvelý výsledok (${overallPct} %)! Tvoja slovenčina je výborná → vyskúšaj Simulátor A2 alebo skupinové kurzy`;
@@ -589,7 +589,7 @@ function calculateAndShowResults() {
     document.getElementById('rec-course-desc').textContent = recCourse.desc;
     document.getElementById('rec-card-title').textContent = recCourse.title;
     document.getElementById('rec-card-price').textContent = recCourse.packages[0].price + ' €';
-    document.getElementById('rec-card-subprice').textContent = recCourse.packages.length > 1 ? `/ alebo ${recCourse.packages[1].price} € A2 Simulátor` : '/ vrátane PDF rozboru chýb';
+    document.getElementById('rec-card-subprice').textContent = recCourse.packages.length > 1 ? `/ alebo ${recCourse.packages[1].price} € A2 Simulátor` : '/ videá + PDF s kľúčom';
     document.getElementById('rec-card-btn').setAttribute('onclick', `openCourseModal('${recCourseId}')`);
 
     const bulletsEl = document.getElementById('rec-course-bullets');
@@ -742,7 +742,8 @@ function processSimulatedPayment(event) {
         courseKey: selectedCourseKey,
         packageId: selectedPackageId,
         packageName: selectedPackageName,
-        price: price
+        price: price,
+        consentAt: new Date().toISOString() // súhlas s VOP a so začatím plnenia (povinné checkboxy)
     };
 
     localStorage.setItem('slowslovak_pending_order', JSON.stringify(orderPayload));

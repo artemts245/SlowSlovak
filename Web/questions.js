@@ -346,17 +346,17 @@ const COURSES_DATA = {
     prvapomoc: {
         id: 'prvapomoc',
         title: 'Slovenská prvá pomoc (Minikurz)',
-        badge: 'Minikurz A1 – B1 • Video + PDF + Vysvetlenia k testu',
+        badge: 'Minikurz A1 – A2 • 12 videí + PDF učebnica s kľúčom',
         price: 29,
-        desc: 'Tieto chyby robí až 90 % študentov! Praktický minikurz, v ktorom ťa rýchlo a zrozumiteľne odnaučíme najčastejšie gramatické chytáky (pády, predložky, falošných priateľov a slovosled). Ako bonus získaš kompletný PDF kľúč a vysvetlenia ku všetkým otázkam z testu.',
+        desc: 'Tieto chyby robí väčšina študentov! V 12 krátkych videách (vysvetlenia po rusky) a v PDF učebnici s cvičeniami ťa rýchlo odnaučíme najčastejšie chyby: rod, časovanie a výnimky, sloveso byť, minulý čas a slovosled. Na konci PDF je kľúč so správnymi odpoveďami.',
         packages: [
-            { id: 'minikurz', name: 'Kompletný Minikurz + PDF rozbor chýb', price: 29, desc: 'Okamžitý prístup k lekciám, prehľadovým tabuľkám a detailným vysvetleniam správnych odpovedí' }
+            { id: 'minikurz', name: 'Kompletný minikurz (videá + PDF)', price: 29, desc: 'Okamžitý prístup k 12 videám a PDF učebnici (27 strán) s tabuľkami, cvičeniami a kľúčom' }
         ],
         bullets: [
-            '✓ Najčastejšie gramatické pasce a chytáky vysvetlené po lopate',
-            '✓ Rozdiel medzi zradnými slovíčkami (falošní priatelia v praxi)',
-            '✓ Prehľadné ťaháky na predložky, pády a zvratné slovesá',
-            '✓ BONUS ZDARMA: Kompletný rozbor a vysvetlenie všetkých 30 otázok z testu'
+            '✓ Rod podstatných mien a 4 skupiny časovania s výnimkami',
+            '✓ Sloveso byť, minulý čas a slovosled (kam patrí som a sa)',
+            '✓ Typické chyby: cestovať × ísť, študovať × učiť sa',
+            '✓ 12 videí + PDF učebnica s cvičeniami a kľúčom'
         ]
     },
     sasi: {
@@ -366,13 +366,13 @@ const COURSES_DATA = {
         price: 99,
         desc: 'Praktický 4-týždňový kurz cez Zoom v malej skupine + kompletné pracovné listy a nahrávky. Konečne prestaneš hádať, kedy použiť SA, kedy SI a kam presne ich dať vo vete.',
         packages: [
-            { id: 'basic', name: 'Základný balík', price: 99, desc: '4x živá Zoom lekcia + všetky PDF materiály + záznamy' },
+            { id: 'basic', name: 'Základný balík', price: 99, desc: '4x živá Zoom lekcia + PDF pracovný zošit + záznamy' },
             { id: 'plus', name: 'Balík PLUS (Odporúčané)', price: 119, desc: 'Všetko zo základu + oprava úloh + 1x súkromná 30 min konzultácia' }
         ],
         bullets: [
-            '✓ Rozdiel medzi SA a SI na reálnych príkladoch',
+            '✓ Kedy SA a kedy nie – na reálnych príkladoch',
             '✓ Jednoduché pravidlo 2. miesta vo vete (slovosled)',
-            '✓ Zradné slovesá (páčiť sa mi, zdať sa, baviť sa)',
+            '✓ Zradné slovesá (páčiť sa, dať sa, dostať sa, mať sa)',
             '✓ 4x živé stretnutie na Zoome + PDF pracovný zošit'
         ]
     },
@@ -381,14 +381,14 @@ const COURSES_DATA = {
         title: 'Ťažké témy B1 / Príprava A2+',
         badge: 'Skupinový kurz & A2 Simulátor • Zoom + PDF',
         price: 105,
-        desc: 'Tvoja slovenčina je na výbornej úrovni! Posuň sa ešte ďalej v našom 5-týždňovom skupinovom kurze cez Zoom alebo si vyskúšaj prípravu na oficiálnu skúšku A2.',
+        desc: 'Tvoja slovenčina je na výbornej úrovni! Posuň sa ešte ďalej v našom 5-týždňovom skupinovom kurze cez Zoom alebo si vyskúšaj online simulátor skúšky A2.',
         packages: [
             { id: 'standard', name: 'Skupinový kurz (5 týždňov Zoom + PDF)', price: 105, desc: '5x živá Zoom lekcia v malej skupine + PDF cvičenia + záznamy z hodín' },
-            { id: 'a2sim', name: 'Simulátor a príprava na skúšku A2', price: 29, desc: 'Cvičné testy A2, tréning počúvania a porozumenia + vzorové odpovede' }
+            { id: 'a2sim', name: 'Simulátor skúšky A2 (online test)', price: 29, desc: 'Úplný test A2: počúvanie, čítanie, gramatika a slovná zásoba (77 úloh) s okamžitým vyhodnotením a vysvetleniami. Osobný prístup na 6 mesiacov.' }
         ],
         bullets: [
-            '✓ Konverzácia a ťažšie gramatické väzby v praxi bez stresu',
-            '✓ Tréning na úroveň A2/B1 (počúvanie, písanie, rozprávanie)',
+            '✓ Väzby slovies, predložky a pády na úrovni B1',
+            '✓ Sloh B1, čítanie s porozumením a slovná zásoba',
             '✓ Okamžitá spätná väzba a podpora v malej skupine',
             '✓ Kompletné študijné PDF materiály a nahrávky v cene'
         ]

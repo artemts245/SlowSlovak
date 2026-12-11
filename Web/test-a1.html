@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'none'; form-action 'self'; base-uri 'self'; object-src 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Test A1 zo slovenčiny – úplný, zadarmo | Slow Slovak</title>
+    <meta name="description" content="Bezplatný úplný test zo slovenčiny na úrovni A1: počúvanie, čítanie, gramatika a slovná zásoba s okamžitým vyhodnotením.">
+    <meta name="theme-color" content="#1E1B4B">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23D95D39'/><text x='50%' y='54%' dominant-baseline='central' text-anchor='middle' fill='white' font-family='Georgia, serif' font-weight='bold' font-size='64'>S</text></svg>">
+    <link rel="stylesheet" href="tailwind.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="vendor/lucide-1.89.0.min.js"></script>
+    <script src="lang.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-cream text-indigo-950 font-sans antialiased">
+
+    <!-- BETA BANNER -->
+    <div class="bg-amber-400 text-indigo-950 text-xs font-semibold py-1.5 px-4 text-center">
+        🚧 BETA verzia Slow Slovak – web ešte stále dolaďujeme. Všetky A1 testy sú teraz úplne zadarmo!
+    </div>
+
+    <!-- POMOCNÝ PREKLAD (rovnaký ako na hlavnej stránke, ovládanie v lang.js) -->
+    <div class="bg-indigo-950 text-indigo-100 text-xs sm:text-sm py-2 px-4 border-b border-indigo-900">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="font-medium">Režim pomalej slovenčiny (Slow Slovak)</span>
+            </div>
+            <div class="relative ml-auto" id="lang-dropdown-wrapper">
+                <div class="flex items-center gap-2">
+                    <span class="text-indigo-300 hidden sm:inline">Pomocný preklad na webe:</span>
+                    <button type="button" id="lang-dropdown-trigger" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-900 hover:bg-indigo-800 border border-indigo-700 text-xs font-semibold text-white transition shadow-sm">
+                        <i data-lucide="globe" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span id="lang-current-label">🇸🇰 Iba SK</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-indigo-300"></i>
+                    </button>
+                </div>
+                <div id="lang-dropdown-menu" class="hidden absolute right-0 mt-2 w-52 rounded-2xl bg-white text-indigo-950 shadow-xl border border-stone-200 py-1.5 z-50">
+                    <button type="button" data-lang="sk" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-amber-50 flex items-center justify-between transition">
+                        <span>🇸🇰 Iba slovenčina (SK)</span><span data-lang-check="sk" class="text-terracotta font-bold">✓</span>
+                    </button>
+                    <button type="button" data-lang="ua" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-amber-50 flex items-center justify-between transition">
+                        <span>🇺🇦 + Ukrajinčina (UA)</span><span data-lang-check="ua" class="text-terracotta font-bold opacity-0">✓</span>
+                    </button>
+                    <button type="button" data-lang="ru" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-amber-50 flex items-center justify-between transition">
+                        <span>🇷🇺 + Ruština (RU)</span><span data-lang-check="ru" class="text-terracotta font-bold opacity-0">✓</span>
+                    </button>
+                    <button type="button" data-lang="en" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-amber-50 flex items-center justify-between transition">
+                        <span>🇬🇧 + Angličtina (EN)</span><span data-lang-check="en" class="text-terracotta font-bold opacity-0">✓</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header class="bg-white/90 border-b border-stone-200 sticky top-0 z-40 backdrop-blur">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <a href="index.html" class="flex items-center gap-2 font-serif font-bold text-lg text-indigo-950">
+                <span class="w-8 h-8 rounded-lg bg-terracotta text-white flex items-center justify-center">S</span>
+                Slow Slovak
+            </a>
+            <a href="index.html" class="text-sm font-semibold text-stone-600 hover:text-terracotta transition">← Späť<span class="hidden sm:inline"> na hlavnú stránku</span></a>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+        <div class="mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-terracotta text-xs font-bold uppercase tracking-wider">Zadarmo · bez registrácie</span>
+            <h1 id="exam-title" class="font-serif text-3xl sm:text-4xl font-bold text-indigo-950 mt-3">Test A1</h1>
+            <p class="mt-2 text-stone-600">Štyri časti: počúvanie, čítanie, gramatika a slovná zásoba. Trvá asi 30 – 40 minút. Odpovede sa ukladajú priebežne, môžete sa k testu vrátiť neskôr.</p>
+        </div>
+
+        <nav id="exam-nav" class="flex flex-wrap gap-2 mb-8" aria-label="Časti testu"></nav>
+        <section id="exam-body" class="fade-enter"></section>
+        <audio id="exam-audio" preload="none"></audio>
+    </main>
+
+    <footer class="text-center text-xs text-stone-400 py-8 space-x-3">© Slow Slovak · slowslovak.sk <a href="obchodne-podmienky.html" class="underline">Obchodné podmienky</a> <a href="ochrana-osobnych-udajov.html" class="underline">Ochrana osobných údajov</a></footer>
+
+    <script src="exam.js"></script>
+    <script src="exam_a1.js"></script>
+    <script src="exam_a1_init.js"></script>
+</body>
+</html>

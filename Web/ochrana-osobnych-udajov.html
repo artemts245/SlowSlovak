@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'self'; base-uri 'self'; object-src 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Ochrana osobných údajov | Slow Slovak</title>
+    <meta name="theme-color" content="#1E1B4B">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23D95D39'/><text x='50%' y='54%' dominant-baseline='central' text-anchor='middle' fill='white' font-family='Georgia, serif' font-weight='bold' font-size='64'>S</text></svg>">
+    <link rel="stylesheet" href="tailwind.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="vendor/lucide-1.89.0.min.js"></script>
+    <script src="lang.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .legal h1 { font-family: 'Fraunces', serif; font-weight: 700; font-size: 2rem; line-height: 1.2; color: #1E1B4B; }
+        .legal .meta { color: #78716c; font-size: .85rem; margin-top: .25rem; }
+        .legal h2 { font-family: 'Fraunces', serif; font-weight: 700; font-size: 1.3rem; color: #1E1B4B; margin-top: 2rem; margin-bottom: .5rem; }
+        .legal h3 { font-weight: 700; color: #1E1B4B; margin-top: 1.25rem; margin-bottom: .4rem; }
+        .legal p, .legal li, .legal td, .legal th { font-size: .95rem; line-height: 1.65; color: #292524; }
+        .legal p { margin-top: .6rem; }
+        .legal ul { list-style: disc; padding-left: 1.25rem; margin-top: .5rem; }
+        .legal li { margin-top: .3rem; }
+        .legal a { color: #D95D39; text-decoration: underline; }
+        .legal .box { background: #fff; border: 1px solid #e7e5e4; border-radius: 1rem; padding: .75rem 1.25rem 1rem; }
+        .legal table { width: 100%; border-collapse: collapse; margin-top: .75rem; display: block; overflow-x: auto; }
+        .legal th, .legal td { border: 1px solid #e7e5e4; padding: .5rem .6rem; text-align: left; vertical-align: top; font-size: .85rem; }
+        .legal th { background: #F2ECE4; }
+    </style>
+</head>
+<body class="bg-cream text-indigo-950 font-sans antialiased">
+
+    <!-- BETA BANNER -->
+    <div class="bg-amber-400 text-indigo-950 text-xs font-semibold py-1.5 px-4 text-center">
+        🚧 BETA verzia Slow Slovak – web ešte stále dolaďujeme. Všetky A1 testy sú teraz úplne zadarmo!
+    </div>
+
+    <!-- POMOCNÝ PREKLAD (rovnaký ako na hlavnej stránke, ovládanie v lang.js) -->
+    <div class="bg-indigo-950 text-indigo-100 text-xs sm:text-sm py-2 px-4 border-b border-indigo-900">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="font-medium">Režim pomalej slovenčiny (Slow Slovak)</span>
+            </div>
+            <div class="relative ml-auto" id="lang-dropdown-wrapper">
+                <div class="flex items-center gap-2">
+                    <span class="text-indigo-300 hidden sm:inline">Pomocný preklad na webe:</span>
+                    <button type="button" id="lang-dropdown-trigger" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-900 hover:bg-indigo-800 border border-indigo-700 text-xs font-semibold text-white transition shadow-sm">
+                        <i data-lucide="globe" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span id="lang-current-label">🇸🇰 Iba SK</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-indigo-300"></i>
+                    </button>
+                </div>
+                <div id="lang-dropdown-menu" class="hidden absolute right-0 mt-2 w-52 rounded-2xl bg-white text-indigo-950 shadow-xl border border-stone-200 py-1.5 z-50">
+                    <button type="button" data-lang="sk" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-amber-50 flex items-center justify-between transition">
+                        <span>🇸🇰 Iba slovenčina (SK)</span><span data-lang-check="sk" class="text-terracotta font-bold">✓</span>
+                    </button>
+                    <button type="button" data-lang="ua" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-amber-50 flex items-center justify-between transition">
+                        <span>🇺🇦 + Ukrajinčina (UA)</span><span data-lang-check="ua" class="text-terracotta font-bold opacity-0">✓</span>
+                    </button>
+                    <button type="button" data-lang="ru" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-amber-50 flex items-center justify-between transition">
+                        <span>🇷🇺 + Ruština (RU)</span><span data-lang-check="ru" class="text-terracotta font-bold opacity-0">✓</span>
+                    </button>
+                    <button type="button" data-lang="en" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-amber-50 flex items-center justify-between transition">
+                        <span>🇬🇧 + Angličtina (EN)</span><span data-lang-check="en" class="text-terracotta font-bold opacity-0">✓</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header class="bg-white/90 border-b border-stone-200 sticky top-0 z-40 backdrop-blur">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <a href="index.html" class="flex items-center gap-2 font-serif font-bold text-lg text-indigo-950">
+                <span class="w-8 h-8 rounded-lg bg-terracotta text-white flex items-center justify-center">S</span>
+                Slow Slovak
+            </a>
+            <a href="index.html" class="text-sm font-semibold text-stone-600 hover:text-terracotta transition">← Späť<span class="hidden sm:inline"> na hlavnú stránku</span></a>
+        </div>
+    </header>
+
+    
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10 legal">
+        <h1>Ochrana osobných údajov</h1>
+        <p class="meta">Platné a účinné od 11. 12. 2026</p>
+
+        <h2>1. Prevádzkovateľ</h2>
+        <p><strong>Petra Fojtů</strong><br>
+Adresa: <em>bude doplnená</em><br>
+IČO: <em>bude doplnené</em><br>
+E-mail: <a href="mailto:taksahovori68@gmail.com">taksahovori68@gmail.com</a> · Telefón: <a href="tel:+421903043951">+421 903 043 951</a><br>
+Web: slowslovak.sk</p>
+        <p>S otázkami k osobným údajom nám píšte na e-mail vyššie.</p>
+
+        <h2>2. Aké údaje spracúvame a prečo</h2>
+        <table>
+            <tr><th>Účel</th><th>Údaje</th><th>Právny základ</th><th>Ako dlho</th></tr>
+            <tr><td>Nákup a poskytnutie kurzu (e-mail s prístupom, zdieľanie materiálov, Zoom, Simulátor A2)</td><td>meno, e-mail, zakúpený kurz, suma, identifikátor platby, výsledky testu A2</td><td>plnenie zmluvy (čl. 6 ods. 1 písm. b GDPR)</td><td>počas trvania prístupu ku kurzu a potom 5 rokov kvôli prípadným nárokom; doklady podľa účtovných a daňových predpisov</td></tr>
+            <tr><td>Čakacia listina a informácie o nových kurzoch</td><td>e-mail, vybraná téma</td><td>súhlas (čl. 6 ods. 1 písm. a GDPR)</td><td>do odvolania súhlasu – odhlásiť sa môžete odkazom v každom e-maile</td></tr>
+            <tr><td>Odpoveď na správu z kontaktného formulára</td><td>e-mail, text správy</td><td>oprávnený záujem odpovedať na otázku, prípadne kroky pred uzavretím zmluvy</td><td>1 rok od vybavenia</td></tr>
+            <tr><td>Bezpečnosť a fungovanie webu</td><td>IP adresa a technické údaje v záznamoch hostingu a služieb</td><td>oprávnený záujem</td><td>podľa podmienok poskytovateľov (spravidla dni až týždne)</td></tr>
+        </table>
+        <p><strong>Bezplatné testy na webe</strong> (diagnostický test a testy A1) sa vyhodnocujú priamo vo vašom prehliadači. Odpovede sa nikam neposielajú, ukladajú sa len vo vašom prehliadači, aby ste mohli pokračovať neskôr.</p>
+        <p>Test A2 sa vyhodnocuje automaticky. Výsledok slúži len vám na precvičenie a nemá pre vás žiadne právne účinky.</p>
+
+        <h2>3. Komu údaje odovzdávame</h2>
+        <p>Údaje nepredávame. Pomáhajú nám tieto služby (sprostredkovatelia alebo samostatní prevádzkovatelia):</p>
+        <ul>
+            <li><strong>Stripe</strong> (Stripe Payments Europe, Ltd., Írsko, a Lemon Squeezy, LLC, USA – Stripe Managed Payments) – platba, doklad o kúpe, dane. Platobné údaje karty vidí len Stripe, my nie.</li>
+            <li><strong>Google</strong> (Google Ireland Ltd. / Google LLC) – e-mail (Gmail), tabuľky s objednávkami a výsledkami, Google Drive s materiálmi, Google Apps Script, písma Google Fonts.</li>
+            <li><strong>Zoom</strong> (Zoom Communications, Inc.) – živé lekcie skupinových kurzov.</li>
+            <li><strong>Web3Forms</strong> – doručenie správy z kontaktného formulára.</li>
+            <li><strong>GitHub</strong> (GitHub, Inc.) – hosting webu slowslovak.sk.</li>
+        </ul>
+        <p>Niektorí z nich spracúvajú údaje aj v USA. Prenos sa opiera o rámec ochrany údajov EÚ – USA (Data Privacy Framework) alebo o štandardné zmluvné doložky schválené Európskou komisiou.</p>
+
+        <h2>4. Cookies a úložisko v prehliadači</h2>
+        <p>Web nepoužíva analytické ani reklamné cookies. V prehliadači (localStorage a sessionStorage) si ukladáme len to, čo potrebuje web na fungovanie: zvolený pomocný jazyk, rozpracovaný test a vašu nedokončenú objednávku. Tieto údaje zostávajú vo vašom zariadení a môžete ich kedykoľvek vymazať v nastaveniach prehliadača. Platobná stránka Stripe používa vlastné cookies podľa svojich zásad.</p>
+
+        <h2>5. Vaše práva</h2>
+        <p>Máte právo na prístup k svojim údajom, ich opravu, vymazanie, obmedzenie spracúvania, prenosnosť, právo namietať proti spracúvaniu na základe oprávneného záujmu a právo kedykoľvek odvolať súhlas (odvolanie nemá vplyv na zákonnosť spracúvania pred ním). Stačí napísať na <a href="mailto:taksahovori68@gmail.com">taksahovori68@gmail.com</a>.</p>
+        <p>Ak si myslíte, že s údajmi zaobchádzame nesprávne, môžete podať návrh na začatie konania na <strong>Úrad na ochranu osobných údajov Slovenskej republiky</strong>, Hraničná 12, 820 07 Bratislava 27, www.dataprotection.gov.sk.</p>
+
+        <h2>6. Je poskytnutie údajov povinné?</h2>
+        <p>Pri nákupe je e-mail potrebný na to, aby sme vám mohli kurz poskytnúť – bez neho zmluvu nemôžeme uzavrieť. Prihlásenie na čakaciu listinu a kontaktný formulár sú dobrovoľné.</p>
+    </main>
+
+    <footer class="bg-white border-t border-stone-200/80 py-8 px-4 sm:px-6 mt-12">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-stone-500 text-center">
+            <span class="font-serif font-bold text-indigo-950 text-sm">Slow Slovak</span>
+            <a href="obchodne-podmienky.html" class="hover:text-terracotta underline">Obchodné podmienky</a>
+            <a href="ochrana-osobnych-udajov.html" class="hover:text-terracotta underline">Ochrana osobných údajov</a>
+            <span>© 2026</span>
+        </div>
+    </footer>
+</body>
+</html>
