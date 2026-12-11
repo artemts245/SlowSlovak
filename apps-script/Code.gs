@@ -52,7 +52,8 @@ var PACKAGES = {
     intro: 'ďakujem ti za prihlásenie do kurzu Záhada menom SA a SI!',
     zoom: null,
     materials: null,
-    extra: 'Kurz má 4 živé lekcie cez Zoom. Termín začiatku, odkaz na Zoom a prístup k materiálom ti pošleme e-mailom pred prvou hodinou. Pracovné listy sa sprístupnia postupne po každej lekcii (na Google Drive, cez Google účet s touto e-mailovou adresou).',
+    groupCourse: true,   // zaradí sa do skupiny (Skupiny.gs)
+    extra: 'Kurz má 4 živé online lekcie v malej skupine.',
     outro: 'Teším sa na teba na hodine!'
   },
   'sasi:plus': {
@@ -61,7 +62,8 @@ var PACKAGES = {
     intro: 'ďakujem ti za prihlásenie do kurzu Záhada menom SA a SI (Balík PLUS)!',
     zoom: null,
     materials: null,
-    extra: 'Kurz má 4 živé lekcie cez Zoom. Termín začiatku, odkaz na Zoom a prístup k materiálom ti pošleme e-mailom pred prvou hodinou. Okrem lekcií ti opravím domáce úlohy a čaká ťa 30-minútová súkromná konzultácia – termín si dohodneme e-mailom, stačí odpovedať na túto správu.',
+    groupCourse: true,
+    extra: 'Kurz má 4 živé online lekcie v malej skupine. Okrem lekcií ti opravíme domáce úlohy a čaká ťa 30-minútová súkromná konzultácia – termín si dohodneme e-mailom, stačí odpovedať na túto správu.',
     outro: 'Teším sa na teba na hodine!'
   },
   'b1:standard': {
@@ -70,7 +72,8 @@ var PACKAGES = {
     intro: 'ďakujem ti za prihlásenie do skupinového kurzu Ťažké témy B1!',
     zoom: null,
     materials: null,
-    extra: 'Kurz má 5 živých lekcií cez Zoom v malej skupine. Termín začiatku, odkaz na Zoom a prístup k materiálom ti pošleme e-mailom pred prvou hodinou. Cvičenia sa sprístupnia postupne po každej lekcii (na Google Drive, cez Google účet s touto e-mailovou adresou).',
+    groupCourse: true,
+    extra: 'Kurz má 5 živých online lekcií v malej skupine.',
     outro: 'Teším sa na teba na hodine!'
   },
   'b1:a2sim': {
@@ -246,6 +249,28 @@ function handleFulfill_(data, lock) {
   orders.appendRow([new Date(), sessionId, v.email, v.name, link_pkg_(v), v.product.course, v.amount]);
   SpreadsheetApp.flush();
 
+  // Skupinový kurz: zaradenie do otvorenej skupiny (Skupiny.gs)
+  var group = null, groupProblems = [];
+  if (v.product.groupCourse) {
+    try {
+      var orderRow = orders.getLastRow();
+      ensureOrdersGroupColumns_(orders);
+      group = assignGroup_(v.product.courseKey, orders);
+      if (group) {
+        var now = new Date();
+        var due = lessonsDue_(group, now);
+        groupProblems = shareLessons_(group.course, v.email, 0, due, {});
+        var info = (group.link && group.lessons.length &&
+                    now.getTime() >= group.lessons[0].getTime() - REMINDER_HOURS_BEFORE * 3600000)
+                   ? 'odoslané pri kúpe' : '';
+        orders.getRange(orderRow, ORD_COL_GROUP, 1, 3).setValues([[group.id, due, info]]);
+      }
+    } catch (gErr) {
+      group = null;
+      groupProblems.push('Chyba pri zaraďovaní do skupiny: ' + gErr);
+    }
+  }
+
   // Minikurz: priečinok s materiálmi sa hneď zdieľa na e-mail kupujúceho.
   // (Skupinové kurzy sa sprístupňujú postupne podľa lekcií – rieši sa zvlášť.)
   var shareProblem = null;
@@ -260,7 +285,7 @@ function handleFulfill_(data, lock) {
   MailApp.sendEmail({
     to: v.email,
     subject: '🎉 Vitaj v Slow Slovak! Prístup ku kurzu (' + v.product.course + ')',
-    body: buildBody_(v.name || 'študent', v.product, v.email),
+    body: buildBody_(v.name || 'študent', v.product, v.email, group),
     name: SENDER_NAME
   });
 
@@ -272,7 +297,11 @@ function handleFulfill_(data, lock) {
       'Študent ' + (v.name || '(bez mena)') + ' (' + v.email + ') zaplatil za kurz: ' +
         v.product.course + '\nSuma: ' + v.amount + '\nStripe session: ' + sessionId +
         (shareProblem ? '\n\n⚠️ Priečinok sa NEPODARILO zdieľať automaticky (' + shareProblem +
-          '). Zdieľaj ho ručne alebo pošli študentovi materiály inak.' : '')
+          '). Zdieľaj ho ručne alebo pošli študentovi materiály inak.' : '') +
+        (v.product.groupCourse ? (group ? '\nSkupina: ' + group.id
+          : '\n\n⚠️ Pre tento kurz nie je žiadna otvorená skupina s voľným miestom. Pridaj skupinu do hárku Skupiny ' +
+            'a zapíš jej ID do stĺpca „Skupina“ pri tejto objednávke – termíny a materiály potom študentovi prídu automaticky.') : '') +
+        (groupProblems.length ? '\n\n⚠️ ' + groupProblems.join('\n⚠️ ') : '')
     );
   } catch (ex) {}
 
@@ -429,7 +458,7 @@ function poslatHromadnyNewsletter() {
 // ==========================================
 // POMOCNÉ FUNKCIE
 // ==========================================
-function buildBody_(name, p, email) {
+function buildBody_(name, p, email, group) {
   var lines = [];
   lines.push('Ahoj ' + name + ',');
   lines.push('');
@@ -454,6 +483,15 @@ function buildBody_(name, p, email) {
     lines.push(p.extra);
     lines.push('');
   }
+  if (p.groupCourse) {
+    if (group) {
+      lines = lines.concat(groupLines_(group));
+    } else {
+      lines.push('📅 Termín začiatku a odkaz na online hodinu ti pošleme e-mailom čo najskôr. ' +
+                 'Pracovné listy sa ti potom sprístupnia na Google Drive postupne, vždy k danej lekcii.');
+      lines.push('');
+    }
+  }
   lines.push(p.outro);
   lines.push('Slow Slovak');
   lines.push('');
@@ -474,7 +512,8 @@ function getOrdersSheet_() {
   var sheet = ss.getSheetByName(ORDERS_SHEET_NAME);
   if (!sheet) {
     sheet = ss.insertSheet(ORDERS_SHEET_NAME);
-    sheet.appendRow(['Dátum', 'Stripe session', 'E-mail', 'Meno', 'Balík', 'Kurz', 'Suma']);
+    sheet.appendRow(['Dátum', 'Stripe session', 'E-mail', 'Meno', 'Balík', 'Kurz', 'Suma',
+                     'Skupina', 'Odomknuté lekcie', 'Info o hodinách']);
   }
   return sheet;
 }
