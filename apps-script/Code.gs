@@ -102,6 +102,7 @@ var ALLOWED_TOPICS = [
 
 var WAITLIST_MAX_PER_HOUR = 30;     // globálny strop e-mailov z čakacej listiny
 var ERROR_MAIL_COOLDOWN_SEC = 600;  // najviac 1 chybový e-mail za 10 minút
+var MAIL_QUOTA_WARN_BELOW = 20;     // upozornenie, keď zostáva menej e-mailov na deň
 
 // ==========================================
 // 1. GET – zrušenie odberu (dvojkrokové, aby ho nespustili e-mailové skenery)
@@ -318,6 +319,7 @@ function handleFulfill_(data, lock) {
     );
   } catch (ex) {}
 
+  checkMailQuota_();
   return json_({ status: 'ok', name: v.name, email: v.email });
 }
 
@@ -553,6 +555,26 @@ function notifyOwnerOfError_(err, type) {
       '\n\nĎalšie chyby v najbližších ' + (ERROR_MAIL_COOLDOWN_SEC / 60) +
       ' minútach sa neposielajú – pozri Executions log v Apps Script.');
   } catch (ex) {}
+}
+
+// Upozornenie, keď sa míňa denný limit e-mailov (bežný Gmail ~100/deň).
+// Najviac raz za deň; limit sa rezervuje, aby sa upozornenie dalo ešte poslať.
+function checkMailQuota_() {
+  try {
+    var left = MailApp.getRemainingDailyQuota();
+    if (left >= MAIL_QUOTA_WARN_BELOW) return;
+    var props = PropertiesService.getScriptProperties();
+    var today = Utilities.formatDate(new Date(), 'Europe/Bratislava', 'yyyy-MM-dd');
+    if (props.getProperty('MAIL_QUOTA_WARNED') === today || left < 1) return;
+    props.setProperty('MAIL_QUOTA_WARNED', today);
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
+      '⚠️ Slow Slovak: dochádza denný limit e-mailov',
+      'Dnes zostáva už len ' + left + ' e-mailov, ktoré môže systém poslať.\n\n' +
+      'Keď sa limit minie, ďalšie e-maily (potvrdenia nákupu, termíny, materiály k lekciám, úlohy PLUS) ' +
+      'dnes neodídu. Limit sa obnoví približne o 24 hodín.\n\n' +
+      'Čo urobiť: ak dnes niekto nakúpi, skontroluj v hárku Objednávky, či dostal e-mail, prípadne mu napíš ručne. ' +
+      'Ak sa toto upozornenie opakuje, je čas prejsť na Google Workspace (limit asi 1 500 e-mailov denne).');
+  } catch (e) {}
 }
 
 // ==========================================

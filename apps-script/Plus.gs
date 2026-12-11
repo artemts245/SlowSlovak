@@ -174,6 +174,7 @@ function handlePlusTaskSubmit_(data, lock) {
   } catch (e) {
     notifyOwnerGroups_(['Úloha PLUS od ' + t.email + ' je v hárku, ale e-mail sa nepodarilo poslať: ' + e]);
   }
+  checkMailQuota_();
   return json_({ status: 'ok', submitted: count + 1, maxSubmits: PLUS_MAX_SUBMITS });
 }
 

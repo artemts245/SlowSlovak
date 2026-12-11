@@ -286,6 +286,7 @@ function skupinyKontrola() {
                     ' h, ale nemá vyplnený „Odkaz na hodinu“. Študenti zatiaľ odkaz nedostali – doplň ho do hárku Skupiny.');
     }
     if (problems.length) notifyOwnerGroups_(problems);
+    checkMailQuota_();
   } finally {
     lock.releaseLock();
   }
