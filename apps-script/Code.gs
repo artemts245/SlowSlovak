@@ -63,7 +63,9 @@ var PACKAGES = {
     zoom: null,
     materials: null,
     groupCourse: true,
-    extra: 'Kurz má 4 živé online lekcie v malej skupine. Okrem lekcií ti opravíme domáce úlohy a čaká ťa 30-minútová súkromná konzultácia – termín si dohodneme e-mailom, stačí odpovedať na túto správu.',
+    extra: 'Kurz má 4 živé online lekcie v malej skupine. V balíku PLUS máš navyše:\n' +
+           '✍️ 4 krátke slohové úlohy, ktoré ti osobne opravíme – zadanie a odkaz na odovzdanie ti prídu e-mailom po každej lekcii, opravu pošleme do 5 pracovných dní.\n' +
+           '🎓 30-minútovú osobnú konzultáciu online – odkaz na rezerváciu termínu ti príde po poslednej lekcii, využiť ju môžeš do 30 dní po kurze.',
     outro: 'Teším sa na teba na hodine!'
   },
   'b1:standard': {
@@ -211,6 +213,14 @@ function doPost(e) {
       return handleExamSubmit_(data, lock);
     }
 
+    // 2E. Úlohy balíka PLUS (Plus.gs) – prístup len s podpísaným odkazom
+    if (type === 'plus_task_get') {
+      return handlePlusTaskGet_(data);
+    }
+    if (type === 'plus_task_submit') {
+      return handlePlusTaskSubmit_(data, lock);
+    }
+
     return json_({ status: 'error' });
 
   } catch (err) {
@@ -301,7 +311,10 @@ function handleFulfill_(data, lock) {
         (v.product.groupCourse ? (group ? '\nSkupina: ' + group.id
           : '\n\n⚠️ Pre tento kurz nie je žiadna otvorená skupina s voľným miestom. Pridaj skupinu do hárku Skupiny ' +
             'a zapíš jej ID do stĺpca „Skupina“ pri tejto objednávke – termíny a materiály potom študentovi prídu automaticky.') : '') +
-        (groupProblems.length ? '\n\n⚠️ ' + groupProblems.join('\n⚠️ ') : '')
+        (groupProblems.length ? '\n\n⚠️ ' + groupProblems.join('\n⚠️ ') : '') +
+        (PLUS_PACKAGES[link_pkg_(v)] ? '\n\nPLUS predaných spolu: ' + countPlusOrders_(orders) +
+          '. Limit na platobnom odkaze v Stripe je 6 platieb – keď sa minú, odkaz prestane fungovať. ' +
+          'Pred ďalším behom kurzu limit zvýš (Payment links → PLUS → Edit → limit).' : '')
     );
   } catch (ex) {}
 

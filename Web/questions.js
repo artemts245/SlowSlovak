@@ -369,7 +369,7 @@ const COURSES_DATA = {
         desc: 'Praktický 4-týždňový kurz cez Zoom v malej skupine + kompletné pracovné listy. Konečne prestaneš hádať, kedy použiť SA, kedy SI a kam presne ich dať vo vete.',
         packages: [
             { id: 'basic', name: 'Základný balík', price: 89, desc: '4x živá Zoom lekcia + PDF pracovný zošit' },
-            { id: 'plus', name: 'Balík PLUS (Odporúčané)', price: 119, desc: 'Všetko zo základu + oprava úloh + 1x súkromná 30 min konzultácia' }
+            { id: 'plus', name: 'Balík PLUS (len 6 miest)', price: 119, desc: 'Všetko zo základu + 4 slohové úlohy, ktoré ti osobne opravíme (do 5 pracovných dní) + 30 min osobná konzultácia online po kurze' }
         ],
         bullets: [
             '✓ Kedy SA a kedy nie – na reálnych príkladoch',

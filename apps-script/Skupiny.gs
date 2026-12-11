@@ -19,7 +19,8 @@
 //
 // Funkcia skupinyKontrola() beží každú hodinu (časový spúšťač):
 //   - sprístupňuje lekcie podľa termínov,
-//   - 24 h pred prvou hodinou pošle študentom termíny a odkaz na hodinu.
+//   - 24 h pred prvou hodinou pošle študentom termíny a odkaz na hodinu,
+//   - študentom PLUS posiela úlohy a ponuku konzultácie (Plus.gs).
 // =====================================================================
 
 var GROUPS_SHEET_NAME = 'Skupiny';
@@ -274,6 +275,10 @@ function skupinyKontrola() {
         } catch (e) { problems.push(email + ' – e-mail s odkazom: ' + e); }
       }
     });
+
+    // balík PLUS: zadania úloh a konzultácia (Plus.gs)
+    try { plusKontrola_(orders, groups, now, problems); }
+    catch (e) { problems.push('Chyba pri spracovaní PLUS: ' + e); }
 
     var ids = Object.keys(missingLink);
     if (ids.length) {

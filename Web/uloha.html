@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'self'; base-uri 'self'; object-src 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Úloha PLUS | Slow Slovak</title>
+    <meta name="robots" content="noindex">
+        <meta name="theme-color" content="#1E1B4B">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23D95D39'/><text x='50%' y='54%' dominant-baseline='central' text-anchor='middle' fill='white' font-family='Georgia, serif' font-weight='bold' font-size='64'>S</text></svg>">
+    <link rel="stylesheet" href="tailwind.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="vendor/lucide-1.89.0.min.js"></script>
+    <script src="lang.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-cream text-indigo-950 font-sans antialiased">
+
+    <!-- BETA BANNER -->
+    <div class="bg-amber-400 text-indigo-950 text-xs font-semibold py-1.5 px-4 text-center">
+        🚧 BETA verzia Slow Slovak – web ešte stále dolaďujeme. Všetky A1 testy sú teraz úplne zadarmo!
+    </div>
+
+    <!-- POMOCNÝ PREKLAD (rovnaký ako na hlavnej stránke, ovládanie v lang.js) -->
+    <div class="bg-indigo-950 text-indigo-100 text-xs sm:text-sm py-2 px-4 border-b border-indigo-900">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="font-medium">Režim pomalej slovenčiny (Slow Slovak)</span>
+            </div>
+            <div class="relative ml-auto" id="lang-dropdown-wrapper">
+                <div class="flex items-center gap-2">
+                    <span class="text-indigo-300 hidden sm:inline">Pomocný preklad na webe:</span>
+                    <button type="button" id="lang-dropdown-trigger" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-900 hover:bg-indigo-800 border border-indigo-700 text-xs font-semibold text-white transition shadow-sm">
+                        <i data-lucide="globe" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span id="lang-current-label">🇸🇰 Iba SK</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-indigo-300"></i>
+                    </button>
+                </div>
+                <div id="lang-dropdown-menu" class="hidden absolute right-0 mt-2 w-52 rounded-2xl bg-white text-indigo-950 shadow-xl border border-stone-200 py-1.5 z-50">
+                    <button type="button" data-lang="sk" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-amber-50 flex items-center justify-between transition">
+                        <span>🇸🇰 Iba slovenčina (SK)</span><span data-lang-check="sk" class="text-terracotta font-bold">✓</span>
+                    </button>
+                    <button type="button" data-lang="ua" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-amber-50 flex items-center justify-between transition">
+                        <span>🇺🇦 + Ukrajinčina (UA)</span><span data-lang-check="ua" class="text-terracotta font-bold opacity-0">✓</span>
+                    </button>
+                    <button type="button" data-lang="ru" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-amber-50 flex items-center justify-between transition">
+                        <span>🇷🇺 + Ruština (RU)</span><span data-lang-check="ru" class="text-terracotta font-bold opacity-0">✓</span>
+                    </button>
+                    <button type="button" data-lang="en" class="w-full px-3.5 py-2 text-left text-xs font-semibold hover:bg-amber-50 flex items-center justify-between transition">
+                        <span>🇬🇧 + Angličtina (EN)</span><span data-lang-check="en" class="text-terracotta font-bold opacity-0">✓</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header class="bg-white/90 border-b border-stone-200 sticky top-0 z-40 backdrop-blur">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <a href="index.html" class="flex items-center gap-2 font-serif font-bold text-lg text-indigo-950">
+                <span class="w-8 h-8 rounded-lg bg-terracotta text-white flex items-center justify-center">S</span>
+                Slow Slovak
+            </a>
+            <a href="index.html" class="text-sm font-semibold text-stone-600 hover:text-terracotta transition">← Späť<span class="hidden sm:inline"> na hlavnú stránku</span></a>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-terracotta text-xs font-bold uppercase tracking-wider">Balík PLUS · osobná úloha</span>
+
+        <div id="hw-loading" class="mt-6 p-8 rounded-2xl bg-white border border-stone-200 text-center text-stone-600">
+            <p id="hw-loading-msg">Načítavam úlohu…</p>
+        </div>
+
+        <div id="hw-locked" class="hidden mt-6 p-8 rounded-2xl bg-white border border-stone-200">
+            <h1 class="font-serif text-2xl font-bold text-indigo-950">Odkaz na úlohu nefunguje</h1>
+            <p id="hw-locked-msg" class="mt-3 text-stone-600">Úlohu otvor priamo z e-mailu, ktorý ti prišiel po lekcii. Ak to nepomôže, odpíš na ten e-mail.</p>
+        </div>
+
+        <div id="hw-app" class="hidden mt-4">
+            <h1 id="hw-title" class="font-serif text-3xl sm:text-4xl font-bold text-indigo-950">Úloha</h1>
+            <p id="hw-text" class="mt-4 p-5 rounded-2xl bg-white border border-stone-200 text-stone-700 leading-relaxed"></p>
+
+            <form id="hw-form" class="mt-6">
+                <label for="hw-answer" class="block font-semibold text-indigo-950 mb-2">Tvoj text</label>
+                <textarea id="hw-answer" rows="10" required minlength="20" class="w-full p-4 rounded-2xl border border-stone-300 bg-white text-base leading-relaxed focus:outline-none focus:border-terracotta" placeholder="Píš po slovensky, 5 – 8 viet…"></textarea>
+                <div class="flex flex-wrap items-center justify-between gap-3 mt-2 text-xs text-stone-500">
+                    <span id="hw-count">0 znakov</span>
+                    <span id="hw-attempts"></span>
+                </div>
+                <p id="hw-error" class="hidden mt-3 text-sm text-red-700 font-medium"></p>
+                <button id="hw-submit" type="submit" class="mt-4 w-full sm:w-auto py-3.5 px-6 rounded-xl bg-terracotta hover:bg-terracottaHover text-white font-bold text-sm shadow-md transition">Odovzdať úlohu</button>
+            </form>
+
+            <div id="hw-done" class="hidden mt-6 p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+                <p class="font-bold">Hotovo, úlohu sme dostali.</p>
+                <p class="mt-1 text-sm">Potvrdenie ti príde e-mailom a opravenú úlohu ti pošleme do 5 pracovných dní.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center text-xs text-stone-400 py-8 space-x-3">© Slow Slovak · slowslovak.sk <a href="obchodne-podmienky.html" class="underline">Obchodné podmienky</a> <a href="ochrana-osobnych-udajov.html" class="underline">Ochrana osobných údajov</a></footer>
+
+    <script src="uloha.js"></script>
+</body>
+</html>
