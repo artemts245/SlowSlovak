@@ -2,7 +2,7 @@
 const STORAGE_KEY_QUIZ = 'slow_slovak_quiz_state_v2';
 const STORAGE_KEY_LANG = 'slow_slovak_lang_v1';
 
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzbhdo8LfsG0pP9IOdyDfnd6MNxUsA-KCmsEE4R3QqzTWjpr-KcbNUgOpKHFWl77D0t/exec';
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw6m1G4Rm4D_zkECRnzYIc9l6_WoJ7gH3B2lStNd_B4iWL2l-YvI_8zqhj1iefPM0lW/exec';
 const BETA_DISABLE_PAYMENTS = false;
 
 // STAVOVÉ PREMENNÉ
