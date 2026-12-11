@@ -39,11 +39,11 @@ const ALL_QUESTIONS = [
         cat: 'sasi',
         catName: 'SA / SI a slovosled',
         level: 'A1',
-        q: 'Zajtra nemôžem prísť, lebo _____ veľa práce.',
-        hint: 'Prirodzená slovenská väzba pre vlastníctvo / povinnosti',
-        options: ['u mňa je', 'mám', 'je u mňa'],
+        q: 'Večer _____ ten nový film.',
+        hint: 'Pozrieť sa (na niekoho) vs. pozrieť si (film, fotky)',
+        options: ['sa pozriem', 'si pozriem', 'pozriem sa si'],
         correct: 1,
-        exp: 'V slovenčine nepoužívame väzbu „u mňa je“, ale vždy sloveso „mať“ → mám veľa práce.'
+        exp: 'Film, fotky alebo správy si pozeráme pre seba → pozriem si film. „Pozrieť sa“ znamená obrátiť pohľad: Pozri sa na mňa! Sa a si nikdy nie sú v jednej vete spolu.'
     },
     {
         id: 5,
@@ -348,6 +348,7 @@ const COURSES_DATA = {
         title: 'Slovenská prvá pomoc (Minikurz)',
         badge: 'Minikurz A1 – A2 • 12 videí + PDF učebnica s kľúčom',
         price: 24,
+        subprice: '/ videá + PDF s kľúčom',
         desc: 'Tieto chyby robí väčšina študentov! V 12 krátkych videách (vysvetlenia po rusky) a v PDF učebnici s cvičeniami ťa rýchlo odnaučíme najčastejšie chyby: rod, časovanie a výnimky, sloveso byť, minulý čas a slovosled. Na konci PDF je kľúč so správnymi odpoveďami.',
         packages: [
             { id: 'minikurz', name: 'Kompletný minikurz (videá + PDF)', price: 24, desc: 'Okamžitý prístup k 12 videám a PDF učebnici (27 strán) s tabuľkami, cvičeniami a kľúčom' }
@@ -364,6 +365,7 @@ const COURSES_DATA = {
         title: 'Záhada menom SA a SI',
         badge: 'Skupinový kurz A2 – B1 • Zoom naživo + PDF',
         price: 89,
+        subprice: '/ 4 živé lekcie + PDF',
         desc: 'Praktický 4-týždňový kurz cez Zoom v malej skupine + kompletné pracovné listy. Konečne prestaneš hádať, kedy použiť SA, kedy SI a kam presne ich dať vo vete.',
         packages: [
             { id: 'basic', name: 'Základný balík', price: 89, desc: '4x živá Zoom lekcia + PDF pracovný zošit' },
@@ -373,6 +375,7 @@ const COURSES_DATA = {
             '✓ Kedy SA a kedy nie – na reálnych príkladoch',
             '✓ Jednoduché pravidlo 2. miesta vo vete (slovosled)',
             '✓ Zradné slovesá (páčiť sa, dať sa, dostať sa, mať sa)',
+            '✓ Kedy SI: sadnúť si, kúpiť si, pozrieť sa × pozrieť si',
             '✓ 4x živé stretnutie na Zoome + PDF pracovný zošit'
         ]
     },

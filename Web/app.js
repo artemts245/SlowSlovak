@@ -144,6 +144,13 @@ function selectWaitlistTopic(topic) {
     if (input) input.focus();
 }
 
+function goToWaitlist(topic) {
+    showView('home');
+    selectWaitlistTopic(topic);
+    const input = document.getElementById('waitlist-email');
+    if (input) input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
 function handleWaitlistSubmit(e) {
     e.preventDefault();
     const input = document.getElementById('waitlist-email');
@@ -526,7 +533,10 @@ function calculateAndShowResults() {
     if (overallPct >= 80) {
         diagEl.innerHTML = `Skvelá práca! Tvoja slovenčina je na výbornej úrovni (${overallPct} %). Máš pevný základ a môžeš sa posunúť na <strong>Simulátor skúšky A2</strong> alebo do <strong>skupinových kurzov</strong>.`;
     } else {
-        diagEl.innerHTML = `Tieto chyby robí až 90 % študentov! Najväčší priestor na zlepšenie máš v téme <strong>${weakestCat.label.toLowerCase()} (${weakestCat.pct} %)</strong> a <strong>${secondWeakest.label.toLowerCase()} (${secondWeakest.pct} %)</strong>.`;
+        const secondPart = secondWeakest.pct < 75
+            ? ` a <strong>${secondWeakest.label.toLowerCase()} (${secondWeakest.pct} %)</strong>`
+            : '';
+        diagEl.innerHTML = `Najväčší priestor na zlepšenie máš v téme <strong>${weakestCat.label.toLowerCase()} (${weakestCat.pct} %)</strong>${secondPart}.`;
     }
 
     const barsContainer = document.getElementById('res-categories-bars');
@@ -573,27 +583,78 @@ function calculateAndShowResults() {
         barsContainer.appendChild(item);
     });
 
-    let recCourseId = 'prvapomoc';
+    // Odporúčanie podľa najslabšej témy: kurz, ktorý ju naozaj pokrýva,
+    // alebo čakacia listina, ak kurz na túto tému ešte len pripravujeme.
+    const WAITLIST_TOPICS = {
+        pady: { topic: 'Skloňovanie bez bolesti', title: 'Skloňovanie bez bolesti' },
+        predlozky: { topic: 'Chyby rusky a ukrajinsky hovoriacich', title: 'Chyby slovanských študentov' },
+        slovna_zasoba: { topic: 'Chyby rusky a ukrajinsky hovoriacich', title: 'Chyby slovanských študentov' }
+    };
+    const weakLabel = `${weakestCat.label.toLowerCase()} (${weakestCat.pct} %)`;
+    let recCourseId = null;
+    let waitlist = null;
     let customRecHeadline = '';
+    let customRecDesc = '';
 
-    if (overallPct < 80) {
-        recCourseId = 'prvapomoc';
-        customRecHeadline = `Tieto chyby robí väčšina študentov (najmä ${weakestCat.label.toLowerCase()}) → získaj minikurz „Slovenská prvá pomoc“`;
-    } else {
+    if (overallPct >= 80) {
         recCourseId = 'a2sim';
         customRecHeadline = `Skvelý výsledok (${overallPct} %)! Tvoja slovenčina je výborná → over sa na skúške A2 nanečisto`;
+        customRecDesc = COURSES_DATA.a2sim.desc;
+    } else if (weakestCat.key === 'sasi' && overallPct >= 45) {
+        recCourseId = 'sasi';
+        customRecHeadline = `Najviac chýb máš v téme ${weakLabel} → kurz „Záhada menom SA a SI“`;
+        customRecDesc = 'Za 4 živé lekcie v malej skupine si urobíš poriadok v tom, kedy povedať sa, kedy si a kam ich dať vo vete. K tomu dostaneš pracovný zošit s cvičeniami a kľúčom.';
+    } else if (weakestCat.key === 'sasi') {
+        recCourseId = 'prvapomoc';
+        customRecHeadline = `Najviac chýb máš v téme ${weakLabel}. Začni základmi → minikurz „Slovenská prvá pomoc“`;
+        customRecDesc = 'Minikurz ti upevní rod, časovanie, sloveso byť, minulý čas a slovosled (kam patrí som a sa). Keď budeš mať pevné základy, pokračuj kurzom „Záhada menom SA a SI“.';
+    } else if (weakestCat.key === 'slovesa') {
+        recCourseId = 'prvapomoc';
+        customRecHeadline = `Najviac chýb máš v téme ${weakLabel} → minikurz „Slovenská prvá pomoc“`;
+        customRecDesc = 'V 12 krátkych videách a v PDF učebnici si upevníš slovesá: časovanie a výnimky, sloveso byť, minulý čas aj typické chyby ako cestovať × ísť alebo študovať × učiť sa.';
+    } else {
+        waitlist = WAITLIST_TOPICS[weakestCat.key];
+        customRecHeadline = `Najviac chýb máš v téme ${weakLabel} → pripravujeme kurz „${waitlist.title}“`;
+        customRecDesc = 'Kurz presne na túto tému práve pripravujeme. Zapíš sa na čakaciu listinu a ozveme sa ti hneď, ako ho spustíme.';
+        // Ak je slabá aj téma, ktorú už učíme, spomenieme aj hotový kurz.
+        const sellable = catStats.filter(c => (c.key === 'sasi' || c.key === 'slovesa') && c.pct < 75)
+            .sort((a, b) => a.pct - b.pct)[0];
+        if (sellable) {
+            const name = sellable.key === 'sasi' ? 'Záhada menom SA a SI' : 'Slovenská prvá pomoc';
+            customRecDesc += ` Medzitým ti pomôže kurz „${name}“: v téme ${sellable.label.toLowerCase()} máš ${sellable.pct} %.`;
+        }
     }
 
-    const recCourse = COURSES_DATA[recCourseId];
     document.getElementById('rec-course-headline').textContent = customRecHeadline;
-    document.getElementById('rec-course-desc').textContent = recCourse.desc;
-    document.getElementById('rec-card-title').textContent = recCourse.title;
-    document.getElementById('rec-card-price').textContent = recCourse.packages[0].price + ' €';
-    document.getElementById('rec-card-subprice').textContent = recCourse.subprice || '/ videá + PDF s kľúčom';
-    document.getElementById('rec-card-btn').setAttribute('onclick', `openCourseModal('${recCourseId}')`);
-
+    document.getElementById('rec-course-desc').textContent = customRecDesc;
+    const recBtn = document.getElementById('rec-card-btn');
     const bulletsEl = document.getElementById('rec-course-bullets');
-    bulletsEl.innerHTML = recCourse.bullets.map(b => `<li>${b}</li>`).join('');
+
+    if (waitlist) {
+        document.getElementById('rec-card-label').textContent = 'Pripravovaný kurz';
+        document.getElementById('rec-card-title').textContent = waitlist.title;
+        document.getElementById('rec-card-price').textContent = 'Čoskoro';
+        document.getElementById('rec-card-subprice').textContent = '';
+        document.getElementById('rec-card-btn-text').textContent = 'Chcem vedieť o spustení';
+        recBtn.setAttribute('onclick', `goToWaitlist('${waitlist.topic}')`);
+        document.getElementById('rec-card-note').textContent = 'Stačí e-mail, nič neplatíš.';
+        bulletsEl.innerHTML = '';
+    } else {
+        const recCourse = COURSES_DATA[recCourseId];
+        const notes = {
+            sasi: 'Po zaplatení ťa zaradíme do skupiny a pošleme ti termíny lekcií.',
+            prvapomoc: 'Prístup k videám a PDF učebnici dostaneš hneď po zaplatení.',
+            a2sim: 'Odkaz na test ti príde e-mailom hneď po zaplatení.'
+        };
+        document.getElementById('rec-card-label').textContent = 'Odporúčaný kurz';
+        document.getElementById('rec-card-title').textContent = recCourse.title;
+        document.getElementById('rec-card-price').textContent = recCourse.packages[0].price + ' €';
+        document.getElementById('rec-card-subprice').textContent = recCourse.subprice || '';
+        document.getElementById('rec-card-btn-text').textContent = recCourseId === 'sasi' ? 'Zapísať sa do kurzu' : 'Kúpiť';
+        recBtn.setAttribute('onclick', `openCourseModal('${recCourseId}')`);
+        document.getElementById('rec-card-note').textContent = notes[recCourseId] || '';
+        bulletsEl.innerHTML = recCourse.bullets.map(b => `<li>${b}</li>`).join('');
+    }
 
     renderMistakesReview();
     showView('results');

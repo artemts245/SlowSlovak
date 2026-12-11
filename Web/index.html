@@ -443,13 +443,13 @@
                             </p>
 
                             <div class="lang-ua text-xs bg-stone-50 p-2.5 rounded-xl text-stone-600 mb-4 border border-stone-200">
-                                <strong>Про що курс:</strong> Коли потрібне SA і коли ні, правильний порядок слів у реченні (правило 2-го місця) та підступні дієслова, які з SA змінюють значення.
+                                <strong>Про що курс:</strong> Коли потрібне SA, коли SI, а коли нічого, правильний порядок слів у реченні (правило 2-го місця) та підступні дієслова, які з SA змінюють значення.
                             </div>
                             <div class="lang-ru text-xs bg-stone-50 p-2.5 rounded-xl text-stone-600 mb-4 border border-stone-200">
-                                <strong>О чем курс:</strong> Когда нужно SA и когда нет, правильный порядок слов в предложении (правило 2-го места) и коварные глаголы, которые с SA меняют значение.
+                                <strong>О чем курс:</strong> Когда нужно SA, когда SI, а когда ничего, правильный порядок слов в предложении (правило 2-го места) и коварные глаголы, которые с SA меняют значение.
                             </div>
                             <div class="lang-en text-xs bg-stone-50 p-2.5 rounded-xl text-stone-600 mb-4 border border-stone-200">
-                                <strong>Course focus:</strong> When to use SA and when not, natural word order (the second-position rule), and tricky verbs that change meaning with SA.
+                                <strong>Course focus:</strong> When to use SA, when SI and when neither, natural word order (the second-position rule), and tricky verbs that change meaning with SA.
                             </div>
 
                             <ul class="space-y-2.5 text-sm text-stone-700 mb-6">
@@ -970,17 +970,17 @@
 
                     <!-- Action Box -->
                     <div class="bg-white text-indigo-950 rounded-2xl p-6 shrink-0 lg:w-80 shadow-lg">
-                        <span class="text-xs font-bold uppercase tracking-wider text-terracotta block mb-1">Odporúčaný kurz</span>
+                        <span id="rec-card-label" class="text-xs font-bold uppercase tracking-wider text-terracotta block mb-1">Odporúčaný kurz</span>
                         <h3 id="rec-card-title" class="font-serif font-bold text-xl mb-2">Záhada menom SA a SI</h3>
                         <div class="flex items-baseline gap-2 mb-4">
                             <span id="rec-card-price" class="font-serif text-3xl font-bold text-indigo-950">89 €</span>
                             <span id="rec-card-subprice" class="text-xs text-stone-500">/ 119 € PLUS</span>
                         </div>
                         <button id="rec-card-btn" onclick="openCourseModal('sasi')" class="w-full py-3.5 px-5 rounded-xl bg-terracotta hover:bg-terracottaHover text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
-                            <span>Zapísať sa do kurzu</span>
+                            <span id="rec-card-btn-text">Zapísať sa do kurzu</span>
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
                         </button>
-                        <p class="text-[11px] text-stone-500 text-center mt-3">
+                        <p id="rec-card-note" class="text-[11px] text-stone-500 text-center mt-3">
                             Okamžitý prístup k PDF materiálom + pozvánka na Zoom lekcie.
                         </p>
                     </div>
