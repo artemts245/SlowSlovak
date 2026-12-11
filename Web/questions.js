@@ -347,10 +347,10 @@ const COURSES_DATA = {
         id: 'prvapomoc',
         title: 'Slovenská prvá pomoc (Minikurz)',
         badge: 'Minikurz A1 – A2 • 12 videí + PDF učebnica s kľúčom',
-        price: 29,
+        price: 24,
         desc: 'Tieto chyby robí väčšina študentov! V 12 krátkych videách (vysvetlenia po rusky) a v PDF učebnici s cvičeniami ťa rýchlo odnaučíme najčastejšie chyby: rod, časovanie a výnimky, sloveso byť, minulý čas a slovosled. Na konci PDF je kľúč so správnymi odpoveďami.',
         packages: [
-            { id: 'minikurz', name: 'Kompletný minikurz (videá + PDF)', price: 29, desc: 'Okamžitý prístup k 12 videám a PDF učebnici (27 strán) s tabuľkami, cvičeniami a kľúčom' }
+            { id: 'minikurz', name: 'Kompletný minikurz (videá + PDF)', price: 24, desc: 'Okamžitý prístup k 12 videám a PDF učebnici (27 strán) s tabuľkami, cvičeniami a kľúčom' }
         ],
         bullets: [
             '✓ Rod podstatných mien a 4 skupiny časovania s výnimkami',
@@ -363,10 +363,10 @@ const COURSES_DATA = {
         id: 'sasi',
         title: 'Záhada menom SA a SI',
         badge: 'Skupinový kurz A2 – B1 • Zoom naživo + PDF',
-        price: 99,
+        price: 89,
         desc: 'Praktický 4-týždňový kurz cez Zoom v malej skupine + kompletné pracovné listy. Konečne prestaneš hádať, kedy použiť SA, kedy SI a kam presne ich dať vo vete.',
         packages: [
-            { id: 'basic', name: 'Základný balík', price: 99, desc: '4x živá Zoom lekcia + PDF pracovný zošit' },
+            { id: 'basic', name: 'Základný balík', price: 89, desc: '4x živá Zoom lekcia + PDF pracovný zošit' },
             { id: 'plus', name: 'Balík PLUS (Odporúčané)', price: 119, desc: 'Všetko zo základu + oprava úloh + 1x súkromná 30 min konzultácia' }
         ],
         bullets: [
@@ -380,11 +380,11 @@ const COURSES_DATA = {
         id: 'b1',
         title: 'Ťažké témy B1',
         badge: 'Skupinový kurz B1 • Zoom naživo + PDF',
-        price: 105,
+        price: 99,
         subprice: '/ 5 týždňov Zoom + PDF',
         desc: 'Tvoja slovenčina je na výbornej úrovni! Posuň sa ešte ďalej v našom 5-týždňovom skupinovom kurze cez Zoom.',
         packages: [
-            { id: 'standard', name: 'Skupinový kurz (5 týždňov Zoom + PDF)', price: 105, desc: '5x živá Zoom lekcia v malej skupine + PDF cvičenia' }
+            { id: 'standard', name: 'Skupinový kurz (5 týždňov Zoom + PDF)', price: 99, desc: '5x živá Zoom lekcia v malej skupine + PDF cvičenia' }
         ],
         bullets: [
             '✓ Väzby slovies, predložky a pády na úrovni B1',
@@ -397,11 +397,11 @@ const COURSES_DATA = {
         id: 'a2sim',
         title: 'Simulátor skúšky A2',
         badge: 'Online test • prístup na 6 mesiacov',
-        price: 29,
+        price: 15,
         subprice: '/ 6 mesiacov prístupu',
         desc: 'Vyskúšaj si skúšku A2 nanečisto – doma, vlastným tempom. Hneď po odoslaní uvidíš výsledok, správne odpovede aj vysvetlenia.',
         packages: [
-            { id: 'a2sim', name: 'Simulátor skúšky A2 (online test)', price: 29, desc: 'Úplný test A2: počúvanie, čítanie, gramatika a slovná zásoba (77 úloh) s okamžitým vyhodnotením a vysvetleniami. Osobný prístup na 6 mesiacov.' }
+            { id: 'a2sim', name: 'Simulátor skúšky A2 (online test)', price: 15, desc: 'Úplný test A2: počúvanie, čítanie, gramatika a slovná zásoba (77 úloh) s okamžitým vyhodnotením a vysvetleniami. Osobný prístup na 6 mesiacov.' }
         ],
         bullets: [
             '✓ 4 časti ako na skúške: počúvanie, čítanie, gramatika, slovná zásoba',
