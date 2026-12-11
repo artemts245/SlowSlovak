@@ -52,7 +52,7 @@ var PACKAGES = {
     intro: 'ďakujem ti za prihlásenie do kurzu Záhada menom SA a SI!',
     zoom: null,
     materials: null,
-    extra: 'Kurz má 4 živé lekcie cez Zoom. Termín začiatku, odkaz na Zoom a prístup k materiálom ti pošleme e-mailom pred prvou hodinou. Pracovné listy a záznamy sa sprístupnia postupne po každej lekcii (na Google Drive, cez Google účet s touto e-mailovou adresou).',
+    extra: 'Kurz má 4 živé lekcie cez Zoom. Termín začiatku, odkaz na Zoom a prístup k materiálom ti pošleme e-mailom pred prvou hodinou. Pracovné listy sa sprístupnia postupne po každej lekcii (na Google Drive, cez Google účet s touto e-mailovou adresou).',
     outro: 'Teším sa na teba na hodine!'
   },
   'sasi:plus': {
@@ -70,7 +70,7 @@ var PACKAGES = {
     intro: 'ďakujem ti za prihlásenie do skupinového kurzu Ťažké témy B1!',
     zoom: null,
     materials: null,
-    extra: 'Kurz má 5 živých lekcií cez Zoom v malej skupine. Termín začiatku, odkaz na Zoom a prístup k materiálom ti pošleme e-mailom pred prvou hodinou. Cvičenia a záznamy sa sprístupnia postupne po každej lekcii (na Google Drive, cez Google účet s touto e-mailovou adresou).',
+    extra: 'Kurz má 5 živých lekcií cez Zoom v malej skupine. Termín začiatku, odkaz na Zoom a prístup k materiálom ti pošleme e-mailom pred prvou hodinou. Cvičenia sa sprístupnia postupne po každej lekcii (na Google Drive, cez Google účet s touto e-mailovou adresou).',
     outro: 'Teším sa na teba na hodine!'
   },
   'b1:a2sim': {
@@ -402,7 +402,7 @@ function poslatHromadnyNewsletter() {
   var sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(WAITLIST_SHEET_NAME);
   var range = sheet.getDataRange().getValues();
 
-  var subject = "🚀 Nový kurz Slow Slovak je spustený! (Špeciálna zľava)";
+  var subject = "🚀 Nový kurz Slow Slovak je spustený!";
   var successCount = 0;
 
   for (var i = 1; i < range.length; i++) {
@@ -410,7 +410,7 @@ function poslatHromadnyNewsletter() {
     if (!email) continue;
 
     var body = "Ahoj,\n\nsľúbili sme ti, že ti dáme vedieť, keď dokončíme nový kurz. Ten čas nastal!\n\n" +
-               "Pozri sa na našu ponuku na webe a využi exkluzívnu 15% zľavu pre členov čakacej listiny.\n\n" +
+               "Pozri sa na našu ponuku na webe: https://slowslovak.sk/#kurzy\n\n" +
                "Teším sa na teba!\nSlow Slovak\n\n" +
                "--------------------------------------------------\n" +
                "Ak už nechceš dostávať tieto správy, môžeš sa kedykoľvek odhlásiť tu:\n" + buildUnsubscribeLink_(email);

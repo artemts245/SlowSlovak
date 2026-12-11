@@ -580,8 +580,8 @@ function calculateAndShowResults() {
         recCourseId = 'prvapomoc';
         customRecHeadline = `Tieto chyby robí väčšina študentov (najmä ${weakestCat.label.toLowerCase()}) → získaj minikurz „Slovenská prvá pomoc“`;
     } else {
-        recCourseId = 'b1';
-        customRecHeadline = `Skvelý výsledok (${overallPct} %)! Tvoja slovenčina je výborná → vyskúšaj Simulátor A2 alebo skupinové kurzy`;
+        recCourseId = 'a2sim';
+        customRecHeadline = `Skvelý výsledok (${overallPct} %)! Tvoja slovenčina je výborná → over sa na skúške A2 nanečisto`;
     }
 
     const recCourse = COURSES_DATA[recCourseId];
@@ -589,7 +589,7 @@ function calculateAndShowResults() {
     document.getElementById('rec-course-desc').textContent = recCourse.desc;
     document.getElementById('rec-card-title').textContent = recCourse.title;
     document.getElementById('rec-card-price').textContent = recCourse.packages[0].price + ' €';
-    document.getElementById('rec-card-subprice').textContent = recCourse.packages.length > 1 ? `/ alebo ${recCourse.packages[1].price} € A2 Simulátor` : '/ videá + PDF s kľúčom';
+    document.getElementById('rec-card-subprice').textContent = recCourse.subprice || '/ videá + PDF s kľúčom';
     document.getElementById('rec-card-btn').setAttribute('onclick', `openCourseModal('${recCourseId}')`);
 
     const bulletsEl = document.getElementById('rec-course-bullets');
@@ -755,7 +755,7 @@ function processSimulatedPayment(event) {
         "sasi:basic":         "https://buy.stripe.com/28EdR96yIeAc7HP5fx3F600",
         "sasi:plus":          "https://buy.stripe.com/4gM4gzbT24ZC9PXdM33F602",
         "b1:standard":        "https://buy.stripe.com/8x228r5uEcs47HPbDV3F603",
-        "b1:a2sim":           "https://buy.stripe.com/dRm3cv2iseAc7HP37p3F604"
+        "a2sim:a2sim":        "https://buy.stripe.com/dRm3cv2iseAc7HP37p3F604"
     };
 
     const targetStripeUrl = stripeLinks[`${selectedCourseKey}:${selectedPackageId}`];
