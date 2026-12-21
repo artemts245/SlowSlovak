@@ -101,6 +101,8 @@ var ALLOWED_TOPICS = [
 ];
 
 var WAITLIST_MAX_PER_HOUR = 30;     // globálny strop e-mailov z čakacej listiny
+var WAITLIST_MAX_PER_DAY = 40;      // a za deň – denný limit Gmailu je ~100 e-mailov
+var WAITLIST_MAIL_RESERVE = 40;     // pod túto rezervu sa e-maily z čakacej listiny neposielajú (ostanú pre nákupy)
 var ERROR_MAIL_COOLDOWN_SEC = 600;  // najviac 1 chybový e-mail za 10 minút
 var MAIL_QUOTA_WARN_BELOW = 20;     // upozornenie, keď zostáva menej e-mailov na deň
 
@@ -257,7 +259,8 @@ function handleFulfill_(data, lock) {
     }
   }
 
-  orders.appendRow([new Date(), sessionId, v.email, v.name, link_pkg_(v), v.product.course, v.amount]);
+  orders.appendRow([new Date(), sessionId, sheetSafe_(v.email), sheetSafe_(v.name),
+                    link_pkg_(v), v.product.course, v.amount]);
   SpreadsheetApp.flush();
 
   // Skupinový kurz: zaradenie do otvorenej skupiny (Skupiny.gs)
@@ -325,7 +328,8 @@ function handleFulfill_(data, lock) {
 
 function handleWaitlist_(data, lock) {
   var waitlistEmail = String(data.email || '').trim();
-  if (waitlistEmail.length > 200 || !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(waitlistEmail)) {
+  // "|" je oddeľovač v podpísaných odkazoch – v adrese ho nepripúšťame
+  if (waitlistEmail.length > 200 || !/^[^\s@<>"'|]+@[^\s@<>"'|]+\.[^\s@<>"'|]+$/.test(waitlistEmail)) {
     return json_({ status: 'error', reason: 'invalid_email' });
   }
 
@@ -347,14 +351,21 @@ function handleWaitlist_(data, lock) {
   }
 
   // Globálny strop, aby sa endpoint nedal použiť na rozosielanie spamu
+  // a denný strop + rezerva denného limitu e-mailov pre potvrdenia nákupov
   var cache = CacheService.getScriptCache();
   var count = Number(cache.get('waitlist_count') || 0);
-  if (count >= WAITLIST_MAX_PER_HOUR) {
+  var props = PropertiesService.getScriptProperties();
+  var today = Utilities.formatDate(new Date(), 'Europe/Bratislava', 'yyyy-MM-dd');
+  var day = String(props.getProperty('WAITLIST_DAY') || '').split(':');
+  var dayCount = day[0] === today ? Number(day[1]) || 0 : 0;
+  if (count >= WAITLIST_MAX_PER_HOUR || dayCount >= WAITLIST_MAX_PER_DAY ||
+      MailApp.getRemainingDailyQuota() < WAITLIST_MAIL_RESERVE) {
     return json_({ status: 'ok', type: 'waitlist' });
   }
   cache.put('waitlist_count', String(count + 1), 3600);
+  props.setProperty('WAITLIST_DAY', today + ':' + (dayCount + 1));
 
-  sheet.appendRow([new Date(), waitlistEmail, topic]);
+  sheet.appendRow([new Date(), sheetSafe_(waitlistEmail), topic]);
 
   var unsubLink = buildUnsubscribeLink_(waitlistEmail);
   MailApp.sendEmail({
@@ -543,6 +554,13 @@ function escapeHtml_(s) {
   });
 }
 
+// Text od používateľa/Stripe začínajúci = + - @ by tabuľka vykonala ako vzorec.
+// Apostrof na začiatku ho uloží ako text (getValues() ho nevracia).
+function sheetSafe_(s) {
+  s = String(s == null ? '' : s);
+  return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+}
+
 function notifyOwnerOfError_(err, type) {
   try {
     var cache = CacheService.getScriptCache();
@@ -590,8 +608,13 @@ function generateUnsubscribeToken_(email) {
   if (!secret) {
     throw new Error('Chýba Script Property UNSUBSCRIBE_SECRET.');
   }
-  var signature = Utilities.computeHmacSha256Signature(email.toLowerCase(), secret);
-  return signature.map(function (byte) {
+  // predpona "unsub|" oddeľuje tieto podpisy od odkazov na test A2 ("a2exam|")
+  // a úlohy PLUS ("plushw|"), ktoré používajú ten istý kľúč
+  return hmacHex_('unsub|' + email.toLowerCase(), secret);
+}
+
+function hmacHex_(text, secret) {
+  return Utilities.computeHmacSha256Signature(text, secret).map(function (byte) {
     var v = (byte < 0 ? byte + 256 : byte).toString(16);
     return v.length === 1 ? '0' + v : v;
   }).join('');
@@ -599,12 +622,19 @@ function generateUnsubscribeToken_(email) {
 
 function verifyUnsubscribeToken_(email, token) {
   if (!token) return false;
-  var expected = generateUnsubscribeToken_(email);
-  if (expected.length !== token.length) return false;
+  if (safeEqual_(generateUnsubscribeToken_(email), token)) return true;
+  // staré odkazy (podpis bez predpony) z už odoslaných e-mailov – len pre adresy bez "|",
+  // takže sa nedajú zameniť za podpis odkazu na test alebo úlohu
+  if (email.indexOf('|') !== -1) return false;
+  var secret = PropertiesService.getScriptProperties().getProperty('UNSUBSCRIBE_SECRET');
+  return safeEqual_(hmacHex_(email.toLowerCase(), secret), token);
+}
+
+function safeEqual_(a, b) {
+  a = String(a); b = String(b);
+  if (a.length !== b.length) return false;
   var diff = 0;
-  for (var i = 0; i < expected.length; i++) {
-    diff |= expected.charCodeAt(i) ^ token.charCodeAt(i);
-  }
+  for (var i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
 

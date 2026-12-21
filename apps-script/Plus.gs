@@ -84,6 +84,10 @@ function verifyPlusToken_(token) {
   for (var i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ parts[1].charCodeAt(i);
   if (diff !== 0) return { ok: false, reason: 'invalid' };
   var b = payload.split('|');
+  // presne "email|skupina|n|expirácia", n a expirácia musia byť čísla
+  if (b.length !== 4 || b[0].indexOf('@') === -1 || !/^\d{1,2}$/.test(b[2]) || !/^\d{13}$/.test(b[3])) {
+    return { ok: false, reason: 'invalid' };
+  }
   if (Number(b[3]) < Date.now()) return { ok: false, reason: 'expired' };
   return { ok: true, email: b[0], group: b[1], n: Number(b[2]) };
 }
@@ -144,7 +148,7 @@ function handlePlusTaskSubmit_(data, lock) {
   if (count >= PLUS_MAX_SUBMITS) return json_({ status: 'error', reason: 'limit' });
   // vzorec v texte nechceme spúšťať v tabuľke
   var safe = /^[=+\-@]/.test(text) ? "'" + text : text;
-  sh.appendRow([new Date(), t.email, t.group, t.n, task.title, safe, '', count ? 'opravená verzia č. ' + (count + 1) : '']);
+  sh.appendRow([new Date(), sheetSafe_(t.email), t.group, t.n, task.title, safe, '', count ? 'opravená verzia č. ' + (count + 1) : '']);
   SpreadsheetApp.flush();
 
   var props = PropertiesService.getScriptProperties();
