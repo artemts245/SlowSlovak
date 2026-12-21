@@ -16,6 +16,38 @@ let selectedPackagePrice = 29;
 let selectedPackageId = 'minikurz';
 let selectedPackageName = '';
 
+// AKCIE TLAČIDIEL A FORMULÁROV
+// Namiesto onclick="..." v HTML (to by vyžadovalo 'unsafe-inline' v CSP) majú prvky
+//   data-click="názovFunkcie" [data-arg="hodnota"] [data-prevent] [data-self-only]
+//   data-submit="názovFunkcie"   (funkcia dostane event)
+// Volať sa dajú len funkcie z tohto zoznamu.
+function uiActions() {
+    return {
+        toggleLangDropdown, setLangHelper, showView, startQuizFlow, startA1Test,
+        openCourseModal, selectWaitlistTopic, goToWaitlist, toggleFaq, setQuizLengthMode,
+        toggleQuestionHint, prevQuizQuestion, handleQuizAnswer, toggleMistakesReview,
+        restartQuizFresh, closeCourseModal, closeBetaModal,
+        handleWaitlistSubmit, handleWeb3FormsSubmit, processSimulatedPayment
+    };
+}
+
+document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-click]');
+    if (!el) return;
+    if (el.hasAttribute('data-self-only') && e.target !== el) return; // klik na pozadie modalu
+    const fn = uiActions()[el.dataset.click];
+    if (!fn) return;
+    if (el.hasAttribute('data-prevent')) e.preventDefault();
+    const arg = el.dataset.arg;
+    if (arg === undefined) fn();
+    else fn(/^-?\d+$/.test(arg) ? Number(arg) : arg);
+});
+
+document.addEventListener('submit', (e) => {
+    const fn = uiActions()[e.target.dataset && e.target.dataset.submit];
+    if (fn) fn(e);
+});
+
 // INICIALIZÁCIA PO NAČÍTANÍ STRÁNKY
 document.addEventListener('DOMContentLoaded', () => {
     if (window.lucide) lucide.createIcons();
@@ -636,7 +668,8 @@ function calculateAndShowResults() {
         document.getElementById('rec-card-price').textContent = 'Čoskoro';
         document.getElementById('rec-card-subprice').textContent = '';
         document.getElementById('rec-card-btn-text').textContent = 'Chcem vedieť o spustení';
-        recBtn.setAttribute('onclick', `goToWaitlist('${waitlist.topic}')`);
+        recBtn.dataset.click = 'goToWaitlist';
+        recBtn.dataset.arg = waitlist.topic;
         document.getElementById('rec-card-note').textContent = 'Stačí e-mail, nič neplatíš.';
         bulletsEl.innerHTML = '';
     } else {
@@ -651,7 +684,8 @@ function calculateAndShowResults() {
         document.getElementById('rec-card-price').textContent = recCourse.packages[0].price + ' €';
         document.getElementById('rec-card-subprice').textContent = recCourse.subprice || '';
         document.getElementById('rec-card-btn-text').textContent = recCourseId === 'sasi' ? 'Zapísať sa do kurzu' : 'Kúpiť';
-        recBtn.setAttribute('onclick', `openCourseModal('${recCourseId}')`);
+        recBtn.dataset.click = 'openCourseModal';
+        recBtn.dataset.arg = recCourseId;
         document.getElementById('rec-card-note').textContent = notes[recCourseId] || '';
         bulletsEl.innerHTML = recCourse.bullets.map(b => `<li>${b}</li>`).join('');
     }

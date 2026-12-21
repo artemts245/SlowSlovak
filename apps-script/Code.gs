@@ -17,13 +17,16 @@ var WAITLIST_SHEET_NAME = "Zaradení";
 // Stripe Payment Link ID -> balík (jeden odkaz na každý balík).
 // ID nájdeš v Stripe Dashboard → Payment Links (začína "plink_").
 // Pozor: testovacie a ostré odkazy majú rôzne ID.
+// minCents: najnižšia suma (v centoch, EUR), pri ktorej sa kurz doručí automaticky –
+// polovica ceny. Chráni pred omylom v Stripe (promokód na 100 %, „zákazník si zvolí cenu“).
+// Nižšiu platbu systém nedoručí a pošle e-mail majiteľovi. Pri zmene cien uprav aj toto.
 var PAYMENT_LINKS = {
   // ostré
-  'plink_1UlEdODY5sjV5dD9opkuvUD8': { pkg: 'prvapomoc:minikurz' },
-  'plink_1UhadRDY5sjV5dD9inFqJYBE': { pkg: 'sasi:basic' },
-  'plink_1UlEZODY5sjV5dD9o6FKukLJ': { pkg: 'sasi:plus' },
-  'plink_1UlEahDY5sjV5dD9hNL6LqNS': { pkg: 'b1:standard' },
-  'plink_1UlEbhDY5sjV5dD9nc3Il6WF': { pkg: 'b1:a2sim' }
+  'plink_1UlEdODY5sjV5dD9opkuvUD8': { pkg: 'prvapomoc:minikurz', minCents: 1200 },  // 24 €
+  'plink_1UhadRDY5sjV5dD9inFqJYBE': { pkg: 'sasi:basic',         minCents: 4400 },  // 89 €
+  'plink_1UlEZODY5sjV5dD9o6FKukLJ': { pkg: 'sasi:plus',          minCents: 5900 },  // 119 €
+  'plink_1UlEahDY5sjV5dD9hNL6LqNS': { pkg: 'b1:standard',        minCents: 4900 },  // 99 €
+  'plink_1UlEbhDY5sjV5dD9nc3Il6WF': { pkg: 'b1:a2sim',           minCents: 700 }    // 15 €
 };
 
 // Obsah e-mailu po zaplatení pre každý balík.
@@ -242,6 +245,7 @@ function handleFulfill_(data, lock) {
   var v = verifyStripeSession_(sessionId, orderId);
   if (!v.ok) {
     Logger.log('Platba neoverená: ' + v.reason);
+    if (v.reason === 'amount_too_low') notifyOwnerLowAmount_(sessionId, v);
     return json_({ status: 'error', reason: v.reason });
   }
 
@@ -254,7 +258,9 @@ function handleFulfill_(data, lock) {
     var usedIds = orders.getRange(2, 2, lastRow - 1, 1).getValues();
     for (var i = 0; i < usedIds.length; i++) {
       if (usedIds[i][0] === sessionId) {
-        return json_({ status: 'duplicate', name: v.name, email: v.email });
+        // bez mena a e-mailu – kto pozná len sessionId, nemá sa dozvedieť, kto platil
+        // (web pri opakovanom načítaní použije údaje uložené v prehliadači kupujúceho)
+        return json_({ status: 'duplicate' });
       }
     }
   }
@@ -437,6 +443,12 @@ function verifyStripeSession_(sessionId, expectedOrderId) {
       ? (session.amount_total / 100) + ' ' + String(session.currency || '').toUpperCase()
       : '';
 
+    // Suma a mena musia sedieť s balíkom (nie 0 € cez omylom zapnutý promokód a pod.)
+    if (String(session.currency || '').toLowerCase() !== 'eur' ||
+        typeof session.amount_total !== 'number' || session.amount_total < (link.minCents || 1)) {
+      return { ok: false, reason: 'amount_too_low', email: email, product: product, amount: amount };
+    }
+
     return {
       ok: true,
       email: email,
@@ -552,6 +564,24 @@ function escapeHtml_(s) {
   return String(s).replace(/[&<>"']/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
   });
+}
+
+// Zaplatená, ale nižšia suma, než má balík – kurz sa nedoručil, majiteľ rozhodne ručne.
+// Najviac jeden e-mail na jednu platbu (web môže overenie skúšať opakovane).
+function notifyOwnerLowAmount_(sessionId, v) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var key = 'low_amt_' + sessionId.slice(-40);
+    if (cache.get(key)) return;
+    cache.put(key, '1', 21600);
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
+      '⚠️ Slow Slovak: platba s nižšou sumou – kurz NEBOL doručený',
+      'Prišla zaplatená objednávka, ale suma je nižšia, než má balík povolené (alebo nie je v EUR).\n\n' +
+      'Kurz: ' + v.product.course + '\nSuma: ' + (v.amount || '(neznáma)') + '\nE-mail kupujúceho: ' + v.email +
+      '\nStripe session: ' + sessionId + '\n\n' +
+      'Skontroluj v Stripe, či nie je zapnutý promokód alebo iná zľava. Ak je platba v poriadku, ' +
+      'doruč kurz ručne (alebo zníž minCents v PAYMENT_LINKS v Code.gs), inak platbu vráť.');
+  } catch (e) {}
 }
 
 // Text od používateľa/Stripe začínajúci = + - @ by tabuľka vykonala ako vzorec.
