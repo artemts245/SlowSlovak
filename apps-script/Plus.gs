@@ -170,7 +170,7 @@ function handlePlusTaskSubmit_(data, lock) {
     });
     MailApp.sendEmail({
       to: t.email,
-      subject: '✅ Slow Slovak – úlohu č. ' + t.n + ' sme dostali',
+      subject: 'Slow Slovak – úlohu č. ' + t.n + ' sme dostali',
       body: 'Ahoj,\n\ntvoju úlohu „' + task.title + '“ sme dostali. Opravenú ti ju pošleme e-mailom do ' +
             PLUS_FIX_WORKDAYS + ' pracovných dní.\n\nTvoj text:\n\n' + text + '\n\nSlow Slovak',
       name: SENDER_NAME
@@ -222,7 +222,7 @@ function plusKontrola_(orders, groups, now, problems) {
       try {
         MailApp.sendEmail({
           to: email,
-          subject: '✍️ Slow Slovak PLUS – úloha č. ' + n + ': ' + t.title,
+          subject: 'Slow Slovak PLUS – úloha č. ' + n + ': ' + t.title,
           body: 'Ahoj ' + name + ',\n\nďakujeme za dnešnú lekciu! Ako študent(ka) s balíkom PLUS máš ' +
                 'krátku slohovú úlohu, ktorú ti osobne opravíme.\n\n' +
                 '✍️ ÚLOHA č. ' + n + ': ' + t.title + '\n' + t.text + '\n\n' +
@@ -248,7 +248,7 @@ function plusKontrola_(orders, groups, now, problems) {
       try {
         MailApp.sendEmail({
           to: email,
-          subject: '🎓 Slow Slovak PLUS – rezervuj si osobnú konzultáciu',
+          subject: 'Slow Slovak PLUS – rezervuj si osobnú konzultáciu',
           body: 'Ahoj ' + name + ',\n\nkurz je za nami – ďakujeme! V balíku PLUS ťa ešte čaká ' +
                 '30-minútová osobná konzultácia online. Prejdeme tvoje chyby z úloh a odpovieme na otázky, ' +
                 'na ktoré v skupine nebol čas.\n\n' + bookLines + '\n\n' +
@@ -263,7 +263,7 @@ function plusKontrola_(orders, groups, now, problems) {
       try {
         MailApp.sendEmail({
           to: email,
-          subject: '⏰ Slow Slovak PLUS – nezabudni na konzultáciu',
+          subject: 'Slow Slovak PLUS – nezabudni na konzultáciu',
           body: 'Ahoj ' + name + ',\n\nak si si ešte nerezervoval(a) osobnú konzultáciu, je na to čas ' +
                 'do ' + until + '. Ak už termín máš, tento e-mail pokojne ignoruj.\n\n' + bookLines + '\n\nSlow Slovak',
           name: SENDER_NAME

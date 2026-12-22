@@ -899,7 +899,8 @@ function verifyStripeSessionAndCompleteOrder(sessionId) {
         .then(res => res.json())
         .then(result => {
             if (result && (result.status === 'ok' || result.status === 'duplicate')) {
-                showOrderSuccess(result.name || savedOrder.name, result.email || savedOrder.email);
+                showOrderSuccess(result.name || savedOrder.name, result.email || savedOrder.email,
+                                 result.course || savedOrder.course);
                 localStorage.removeItem('slowslovak_pending_order');
             } else {
                 console.warn('Backend platbu neoveril:', result);
@@ -916,7 +917,7 @@ function verifyStripeSessionAndCompleteOrder(sessionId) {
 // 9. ZOBRAZENIE POTVRDENIA NA WEBE
 // (e-maily študentovi aj majiteľovi posiela backend po overení platby)
 // ==========================================
-function showOrderSuccess(studentName, studentEmail) {
+function showOrderSuccess(studentName, studentEmail, courseTitle) {
     const modal = document.getElementById('checkout-modal');
     const stepCheckout = document.getElementById('modal-step-checkout');
     const stepSuccess = document.getElementById('modal-step-success');
@@ -925,6 +926,12 @@ function showOrderSuccess(studentName, studentEmail) {
         modal.classList.remove('hidden');
         stepCheckout.classList.add('hidden');
         stepSuccess.classList.remove('hidden');
+
+        // Po návrate zo Stripe sa okno otvára nanovo – bez tohto by ostal predvolený názov kurzu z HTML.
+        const badgeEl = document.getElementById('modal-course-badge');
+        const titleEl = document.getElementById('modal-course-title');
+        if (badgeEl) badgeEl.textContent = 'Zápis do kurzu';
+        if (titleEl) titleEl.textContent = courseTitle || 'Tvoj kurz Slow Slovak';
 
         const nameEl = document.getElementById('success-student-name');
         const emailEl = document.getElementById('success-student-email');

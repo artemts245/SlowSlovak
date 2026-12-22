@@ -26,7 +26,9 @@ var PAYMENT_LINKS = {
   'plink_1UhadRDY5sjV5dD9inFqJYBE': { pkg: 'sasi:basic',         minCents: 4400 },  // 89 €
   'plink_1UlEZODY5sjV5dD9o6FKukLJ': { pkg: 'sasi:plus',          minCents: 5900 },  // 119 €
   'plink_1UlEahDY5sjV5dD9hNL6LqNS': { pkg: 'b1:standard',        minCents: 4900 },  // 99 €
-  'plink_1UlEbhDY5sjV5dD9nc3Il6WF': { pkg: 'b1:a2sim',           minCents: 700 }    // 15 €
+  'plink_1UlEbhDY5sjV5dD9nc3Il6WF': { pkg: 'b1:a2sim',           minCents: 700 },   // 15 €
+  // DOČASNÉ – testovací odkaz za 1 € (22. 12. 2026), po skúšobnom nákupe odstrániť a odkaz v Stripe deaktivovať
+  'plink_1UpTtHDY5sjV5dD9gy1KB3aq': { pkg: 'b1:a2sim',           minCents: 100 }    // 1 € TEST
 };
 
 // Obsah e-mailu po zaplatení pre každý balík.
@@ -304,7 +306,7 @@ function handleFulfill_(data, lock) {
 
   MailApp.sendEmail({
     to: v.email,
-    subject: '🎉 Vitaj v Slow Slovak! Prístup ku kurzu (' + v.product.course + ')',
+    subject: 'Slow Slovak: prístup ku kurzu ' + v.product.course,
     body: buildBody_(v.name || 'študent', v.product, v.email, group),
     name: SENDER_NAME
   });
@@ -329,7 +331,7 @@ function handleFulfill_(data, lock) {
   } catch (ex) {}
 
   checkMailQuota_();
-  return json_({ status: 'ok', name: v.name, email: v.email });
+  return json_({ status: 'ok', name: v.name, email: v.email, course: v.product.course });
 }
 
 function handleWaitlist_(data, lock) {
@@ -376,7 +378,7 @@ function handleWaitlist_(data, lock) {
   var unsubLink = buildUnsubscribeLink_(waitlistEmail);
   MailApp.sendEmail({
     to: waitlistEmail,
-    subject: '⏳ Úspešne zapísané: Čakacia listina Slow Slovak',
+    subject: 'Slow Slovak: si na čakacej listine',
     body: 'Ahoj,\n\nďakujem ti za záujem! Tvoj e-mail ' + waitlistEmail +
       ' sme zaregistrovali na čakaciu listinu pre tému: ' + topic + '.\n\n' +
       'Hneď ako kurz oficiálne spustíme, dáme ti vedieť ako prvému.\n\n' +
