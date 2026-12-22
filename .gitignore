@@ -20,3 +20,8 @@ screen_*.png
 
 # platený test A2 – obsahuje správne odpovede (záloha len lokálne)
 apps-script/ExamA2.gs
+
+# testy (Playwright)
+node_modules/
+test-results/
+playwright-report/
