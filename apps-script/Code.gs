@@ -26,9 +26,7 @@ var PAYMENT_LINKS = {
   'plink_1UhadRDY5sjV5dD9inFqJYBE': { pkg: 'sasi:basic',         minCents: 4400 },  // 89 €
   'plink_1UlEZODY5sjV5dD9o6FKukLJ': { pkg: 'sasi:plus',          minCents: 5900 },  // 119 €
   'plink_1UlEahDY5sjV5dD9hNL6LqNS': { pkg: 'b1:standard',        minCents: 4900 },  // 99 €
-  'plink_1UlEbhDY5sjV5dD9nc3Il6WF': { pkg: 'b1:a2sim',           minCents: 700 },   // 15 €
-  // DOČASNÉ – testovací odkaz za 1 € (22. 12. 2026), po skúšobnom nákupe odstrániť a odkaz v Stripe deaktivovať
-  'plink_1UpTtHDY5sjV5dD9gy1KB3aq': { pkg: 'b1:a2sim',           minCents: 100 }    // 1 € TEST
+  'plink_1UlEbhDY5sjV5dD9nc3Il6WF': { pkg: 'b1:a2sim',           minCents: 700 }    // 15 €
 };
 
 // Obsah e-mailu po zaplatení pre každý balík.
