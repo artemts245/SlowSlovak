@@ -3,7 +3,7 @@ const STORAGE_KEY_QUIZ = 'slow_slovak_quiz_state_v2';
 const STORAGE_KEY_LANG = 'slow_slovak_lang_v1';
 
 const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw6m1G4Rm4D_zkECRnzYIc9l6_WoJ7gH3B2lStNd_B4iWL2l-YvI_8zqhj1iefPM0lW/exec';
-const BETA_DISABLE_PAYMENTS = false;
+const BETA_DISABLE_PAYMENTS = true;  // predaj dočasne vypnutý do spustenia kurzov (jan. 2027)
 
 // STAVOVÉ PREMENNÉ
 let activeQuizType = 'diagnostic'; // 'diagnostic' alebo kľúč z A1_TESTS_DATA
