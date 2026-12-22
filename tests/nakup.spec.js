@@ -16,7 +16,7 @@ const PREDAJ_VYPNUTY = 'const BETA_DISABLE_PAYMENTS = true;';
 const PREDAJ_ZAPNUTY = 'const BETA_DISABLE_PAYMENTS = false;';
 
 // Pripraví stránku: prepínač predaja, falošný backend a Stripe, zachytené hlásenia (alert).
-async function priprav(page, { predaj = true, backend = { status: 'ok', name: 'Test Testovič', email: 'test@example.com' } } = {}) {
+async function priprav(page, { predaj = true, backend = { status: 'ok', name: 'Test Testovič', email: 'test@example.com', course: 'Simulátor a príprava na skúšku A2' } } = {}) {
   const stav = { backend: [], stripe: [], hlasenia: [] };
 
   // Uvítacie okno bety by zakrylo tlačidlá.
@@ -130,6 +130,8 @@ test.describe('Návrat zo Stripe', () => {
     await expect(page.locator('#modal-step-success')).toBeVisible();
     await expect(page.locator('#success-student-name')).toHaveText('Test Testovič');
     await expect(page.locator('#success-student-email')).toHaveText('test@example.com');
+    // Názov kurzu podľa backendu, nie predvolený z HTML (chyba z 22. 12.: vždy „SA a SI“).
+    await expect(page.locator('#modal-course-title')).toHaveText('Simulátor a príprava na skúšku A2');
     // Backend dostane len session a číslo objednávky; meno, e-mail ani kurz web neposiela.
     expect(stav.backend).toEqual([{ type: 'fulfill', sessionId: 'cs_test_abc', orderId: 'ORD-123' }]);
     expect(await page.evaluate(() => localStorage.getItem('slowslovak_pending_order'))).toBeNull();
@@ -142,6 +144,22 @@ test.describe('Návrat zo Stripe', () => {
     await vratSa(page, '?payment=success&session_id=cs_test_abc');
     await expect(page.locator('#modal-step-success')).toBeVisible();
     expect(stav.hlasenia).toEqual([]);
+  });
+
+  test('bez názvu kurzu z backendu aj z prehliadača → všeobecný nadpis, nie cudzí kurz', async ({ page }) => {
+    await priprav(page, { backend: { status: 'duplicate' } });
+    await page.goto('/index.html?payment=success&session_id=cs_test_abc'); // iný prehliadač: žiadna uložená objednávka
+    await expect(page.locator('#modal-step-success')).toBeVisible();
+    await expect(page.locator('#modal-course-title')).toHaveText('Tvoj kurz Slow Slovak');
+  });
+
+  test('bez názvu z backendu sa použije kurz uložený pred platbou', async ({ page }) => {
+    await priprav(page, { backend: { status: 'duplicate' } });
+    await page.goto('/index.html');
+    await page.evaluate(() => localStorage.setItem('slowslovak_pending_order',
+      JSON.stringify({ orderId: 'ORD-1', course: 'Ťažké témy B1 – Skupinový kurz' })));
+    await page.goto('/index.html?payment=success&session_id=cs_test_abc');
+    await expect(page.locator('#modal-course-title')).toHaveText('Ťažké témy B1 – Skupinový kurz');
   });
 
   test('backend platbu odmietne → žiadne potvrdenie, hlásenie', async ({ page }) => {

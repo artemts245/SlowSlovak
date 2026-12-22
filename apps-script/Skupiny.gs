@@ -247,7 +247,7 @@ function skupinyKontrola() {
           try {
             MailApp.sendEmail({
               to: email,
-              subject: '📚 Slow Slovak – materiály k lekcii sú pripravené',
+              subject: 'Slow Slovak – materiály k lekcii sú pripravené',
               body: 'Ahoj ' + name + ',\n\nmateriály k lekcii sú pripravené na Google Drive:\n\n' +
                     newOnes.join('\n') +
                     '\n\nOtvor ich v Google účte s touto e-mailovou adresou. Ak sa ti nedajú otvoriť, odpíš na tento e-mail.\n\nSlow Slovak',
@@ -266,7 +266,7 @@ function skupinyKontrola() {
         try {
           MailApp.sendEmail({
             to: email,
-            subject: '🗓️ Slow Slovak – tvoja skupina začína',
+            subject: 'Slow Slovak – tvoja skupina začína',
             body: ['Ahoj ' + name + ',', '', 'posielame ti všetko potrebné k online hodinám.', '']
                     .concat(groupLines_(g)).concat(['Teším sa na teba!', 'Slow Slovak']).join('\n'),
             name: SENDER_NAME
