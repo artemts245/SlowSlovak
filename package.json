@@ -1,0 +1,12 @@
+{
+  "name": "slowslovak",
+  "private": true,
+  "description": "Testy webu slowslovak.sk (Playwright)",
+  "scripts": {
+    "test": "playwright test",
+    "test:ukaz": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
